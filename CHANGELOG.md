@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-02
+
+### Fixed
+- Client name lookup no longer fails on every poll when another integration registers a device with a three-part identifier
+  (seen with Bond). The log showed `ValueError: too many values to unpack (expected 2, got 3)` from `names.py` about once a minute,
+  and new or renamed clients did not pick up friendly names. The same unpacking in the device
+  delete check is hardened as well.
+
 ## [0.5.1] - 2026-11-12
 
 ### Changed

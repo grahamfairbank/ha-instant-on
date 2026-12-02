@@ -121,7 +121,7 @@ async def async_remove_config_entry_device(
     }
     if entry.runtime_data.internet:
         current.add(f"internet_{entry.entry_id}")
-    return not any(domain == DOMAIN and ident in current for domain, ident in device.identifiers)
+    return not any(len(i) == 2 and i[0] == DOMAIN and i[1] in current for i in device.identifiers)
 
 
 async def _async_reload(hass: HomeAssistant, entry: InstantOnConfigEntry) -> None:

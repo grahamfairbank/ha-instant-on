@@ -447,7 +447,7 @@ class ClientNamer:
                 dev = dr.async_get(self.hass).async_get(dev)
             if dev is None:
                 continue
-            if any(domain == DOMAIN for domain, _ in dev.identifiers):
+            if any(ident[0] == DOMAIN for ident in dev.identifiers):  # some integrations (Bond) use 3-part identifiers
                 continue
             name = dev.name_by_user or dev.name
             if not name or is_mac_like(name):
