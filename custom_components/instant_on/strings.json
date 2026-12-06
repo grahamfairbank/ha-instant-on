@@ -45,14 +45,18 @@
           "internet_health": "Monitor internet health",
           "speedtest_hours": "Run a speed test every (hours, 0 = never)",
           "name_lookup": "Look up names for unnamed clients",
-          "active_scan": "Scan the local network to find wired clients' IP addresses"
+          "active_scan": "Scan the local network to find wired clients' IP addresses",
+          "follow_rooms": "Keep each client's network link in the same room as its device",
+          "notify_new_clients": "Tell me when a device Home Assistant doesn't know joins the network"
         },
         "data_description": {
           "show_panel": "A full-screen view of the Instant On card. Turn off if you'd rather put the card on your own dashboard.",
           "internet_health": "Latency, packet loss, DNS and HTTPS checks from the Home Assistant host every 30 seconds, shown in the card's Internet section.",
           "speedtest_hours": "Each test downloads about 25 MB and uploads about 8 MB. Results can't exceed the Home Assistant host's own network port (for example 100 Mb/s on many Raspberry Pis).",
           "name_lookup": "Uses the MAC vendor (offline database), Home Assistant's device names, mDNS, DHCP, reverse DNS and NetBIOS. Nothing about your clients is sent outside your network.",
-          "active_scan": "Once an hour, sends one small packet to each address on the Home Assistant host's subnet so wired clients show up in its ARP table. Helps name wired devices; some security tools may notice it."
+          "active_scan": "Once an hour, sends one small packet to each address on the Home Assistant host's subnet so wired clients show up in its ARP table. Helps name wired devices; some security tools may notice it.",
+          "follow_rooms": "When a client's MAC address matches a device another integration set up (a Sonos, a camera, a TV), its network link device moves to that device's room whenever you move the device. Clients with no match are left where you put them.",
+          "notify_new_clients": "Shows a notification the first time a device that isn't in Home Assistant connects, and always fires the instant_on_new_client event for your own automations. Devices already on the network when you turned this on don't count as new."
         }
       }
     }
@@ -123,6 +127,9 @@
       },
       "internet_host_link": {
         "name": "Host link speed"
+      },
+      "not_in_ha": {
+        "name": "Clients not in Home Assistant"
       }
     },
     "binary_sensor": {

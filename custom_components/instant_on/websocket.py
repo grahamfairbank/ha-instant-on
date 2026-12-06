@@ -29,7 +29,7 @@ def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
             continue
         coordinator = entry.runtime_data
         for site_id, sd in (coordinator.data or {}).items():
-            label = coordinator.namer.label if coordinator.namer else None
+            label = coordinator.label
             site = build_site(sd.site, sd.clients, sd.inventory, label)
             # Top talkers by data used: last 24 h straight from Instant On, 7, 30 and 90 days from saved daily totals.
             today = daily_flows(sd.clients, label)

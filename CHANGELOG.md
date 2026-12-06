@@ -3,6 +3,22 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-06
+
+### Added
+- **Home Assistant is the source of truth for names and rooms.** Clients are matched to Home Assistant devices by MAC address. A match
+  uses the Home Assistant device's name everywhere (Home Assistant now comes before Instant On in the name order), and its network link
+  device follows the device's room whenever you move it. New option: **Keep each client's network link in the same room as its device** (on).
+- **Not in Home Assistant.** `sensor.<site>_clients_not_in_home_assistant` counts connected clients that match no Home Assistant device
+  and lists them in its attributes, and the card's client list has a **Not in HA** filter and shows each client's room.
+- **New device alerts.** The first time a client that isn't in Home Assistant connects, the integration fires an `instant_on_new_client`
+  event and, with the new option **Tell me when a device Home Assistant doesn't know joins the network** (on), shows a notification.
+  Devices already on the network when you update count as known.
+
+### Fixed
+- A client's tracker no longer repeats its name ("Callie Bedroom Callie Bedroom") when it matches a Home Assistant device.
+- Home Assistant name lookups no longer pick up this integration's own network link devices.
+
 ## [0.7.2] - 2026-12-06
 
 ### Fixed

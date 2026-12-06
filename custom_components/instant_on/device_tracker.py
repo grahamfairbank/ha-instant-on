@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import InstantOnConfigEntry
-from .const import CONF_TRACK_CLIENTS, client_name, is_online, is_wireless
+from .const import CONF_TRACK_CLIENTS, is_online, is_wireless
 from .entity import InstantOnEntity
 
 _ATTRS = (
@@ -66,10 +66,13 @@ class ClientTracker(InstantOnEntity, ScannerEntity):
         return self._mac
 
     @property
-    def name(self) -> str:
-        if self.coordinator.namer:
-            return self.coordinator.namer.label(self._client or self._last or {"macAddress": self._mac})["name"]
-        return client_name(self._client or self._last) or self._mac
+    def name(self) -> str | None:
+        lab = self.coordinator.label(self._client or self._last or {"macAddress": self._mac})
+        # A client that is a Home Assistant device: its network link device already carries that name (or yours),
+        # so the tracker uses the device name instead of repeating it ("Callie Bedroom Callie Bedroom").
+        if lab.get("in_ha") and self.registry_entry and self.registry_entry.device_id:
+            return None
+        return lab["name"] or self._mac
 
     @property
     def is_connected(self) -> bool:
@@ -88,8 +91,10 @@ class ClientTracker(InstantOnEntity, ScannerEntity):
         c = self._client or self._last
         attrs = {"connection": "wireless" if is_wireless(c) else "wired"}
         attrs.update({k: c[k] for k in _ATTRS if c.get(k) is not None})
+        if c and (lab := self.coordinator.label(c)).get("area"):
+            attrs["home_assistant_area"] = lab["area"]
         if self.coordinator.namer and c:
-            lab = self.coordinator.namer.label(c)
+            lab = self.coordinator.label(c)
             attrs.update({k: v for k, v in (("vendor", lab["vendor"]), ("device_type", lab["kind"]), ("name_source", lab["source"]),
                                              ("private_mac", lab["random_mac"] or None)) if v})
             attrs.update({f"{k}_name": v for k, v in lab["hostnames"].items()})

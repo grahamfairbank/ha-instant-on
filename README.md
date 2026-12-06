@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml/badge.svg)](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.7.2-blue)
+![Version](https://img.shields.io/badge/version-0.8.0-blue)
 
 [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=grahamfairbank&repository=ha-instant-on&category=integration)
 
@@ -32,6 +32,7 @@ the online status of each AP and switch and the health of each site.
 - [Dashboard card](#dashboard-card)
 - [Internet health](#internet-health)
 - [Client names](#client-names)
+- [Home Assistant devices](#home-assistant-devices)
 - [Entities](#entities)
 - [Example automations](#example-automations)
 - [Troubleshooting](#troubleshooting)
@@ -44,6 +45,8 @@ the online status of each AP and switch and the health of each site.
 ## Features
 
 - **Useful names for every client**, even ones Instant On only knows by MAC address: vendor, device type, and names from mDNS, DHCP, DNS and NetBIOS
+- **Home Assistant stays the source of truth:** a client that's already a Home Assistant device (a Sonos, a camera, a TV) uses that device's name, and its network link follows the device's room
+- **Not in Home Assistant:** a sensor, a card filter and an optional notification for devices on your network that you haven't set up in Home Assistant
 - **Presence detection** for every wired and wireless client (`device_tracker`), with the AP or switch port it's connected to
 - **Online/offline sensor** for every AP and switch, with uptime, health, uplink and firmware-currency attributes
 - **Per-site sensors**: total, wireless and wired client counts, network device count, active alerts, health score
@@ -111,6 +114,8 @@ Open **Configure** on the integration card to change:
 | Monitor internet health | On | Checks from the Home Assistant host every 30 s. Turn off to remove the Internet entities and the card's Internet section. |
 | Look up names for unnamed clients | On | See [Client names](#client-names). |
 | Scan the local network to find wired clients' IP addresses | Off | Helps name wired devices. See [Client names](#client-names). |
+| Keep each client's network link in the same room as its device | On | See [Home Assistant devices](#home-assistant-devices). |
+| Tell me when a device Home Assistant doesn't know joins the network | On | A notification the first time an unknown device connects. See [Home Assistant devices](#home-assistant-devices). |
 | Run a speed test every (hours) | 6 | 0 turns scheduled tests off (you can still press **Run speed test**). Each test uses about 33 MB. |
 
 ### Enable the trackers you care about
@@ -168,7 +173,7 @@ restart. Your settings and entities are kept.
 ### Which version am I running?
 
 - **HACS** shows the installed version on the integration's HACS page.
-- The card prints its version in the browser console (`INSTANT-ON-CARD 0.7.2`). If that's older than the version you installed, refresh the
+- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.0`). If that's older than the version you installed, refresh the
   browser as above.
 
 Settings, entities and history are kept across updates. Nothing is reset unless the changelog says so.
@@ -247,6 +252,7 @@ The link is also a diagnostic sensor (**Host link speed**). If a result is host-
 | `sensor.<site>_active_alerts` | Active alert count | `latest_alert`, info/minor/major counts |
 | `sensor.<site>_health_score` | Site health score, 0 to 100 | `health`, `reason` |
 | `sensor.<site>_download_throughput` / `_upload_throughput` | Total client throughput (Mb/s), counting each switch port once | |
+| `sensor.<site>_clients_not_in_home_assistant` | Connected clients that match no Home Assistant device | `clients`: name, MAC, vendor, IP and AP or switch for each (up to 50) |
 
 ### Per AP or switch (one device each, linked to the site)
 
@@ -277,7 +283,7 @@ poll (`uptimeInSeconds`, `numberOfSecondsSinceLastCommunication`) aren't saved t
 
 | Entity | State | Attributes |
 |---|---|---|
-| `device_tracker.<client name>` | `home` / `not_home` | `ip`, `host_name`, `mac`, `connection` (wired/wireless), `deviceName` (AP or switch), `switch_port`, `wirelessBand`, `wirelessNetworkName`, `wiredNetworkName`, `signalQuality`, `snrInDb`, `health`, `stateDurationInSeconds` |
+| `device_tracker.<client name>` | `home` / `not_home` | `ip`, `host_name`, `mac`, `connection` (wired/wireless), `deviceName` (AP or switch), `switch_port`, `wirelessBand`, `wirelessNetworkName`, `wiredNetworkName`, `signalQuality`, `snrInDb`, `health`, `stateDurationInSeconds`, `home_assistant_area` (when it matches a Home Assistant device) |
 
 You can assign these trackers to a **Person** for presence.
 
@@ -288,8 +294,8 @@ sources in order and using the first that gives a real name:
 
 | # | Source | Example | Notes |
 |---|---|---|---|
-| 1 | Instant On | "Work laptop" | The name you or Instant On gave it |
-| 2 | Home Assistant | "Kitchen speaker" | A name another integration (Sonos, Cast…) gave a device with the same MAC |
+| 1 | Home Assistant | "Kitchen speaker" | The name of a Home Assistant device with the same MAC (set up by Sonos, Cast, Reolink…), including a name you gave it. Home Assistant wins because it's where you keep names up to date. |
+| 2 | Instant On | "Work laptop" | The name you or Instant On gave it |
 | 3 | mDNS | "Kitchen", "HP OfficeJet Pro 9010" | From Home Assistant's zeroconf cache. Matched by IP, or by the MAC that many devices put in their hostname (`Sonos-0011AA…`, `HPA1B2C3`). |
 | 4 | DHCP | "media-server" | The hostname from Instant On or Home Assistant's DHCP watcher |
 | 5 | Reverse DNS | "nas.home.lan" | Only if your router publishes names in DNS |
@@ -307,7 +313,49 @@ the card's icons and in the device tracker's attributes (`vendor`, `device_type`
   it sends one tiny packet to each address on the Home Assistant host's subnet (/24 or smaller), which fills the ARP table.
 - **Timing:** names refresh in the background after each poll, and each client's network lookups at most every 6 hours. Results are cached across restarts.
 
+## Home Assistant devices
+
+Many clients on your network are already devices in Home Assistant: speakers, cameras, TVs, smart plugs. The integration matches each
+Instant On client to a Home Assistant device by **MAC address** and treats Home Assistant as the source of truth for what the device is
+called and where it is. Instant On still says how it's connected.
+
+- **Names:** a matched client uses the Home Assistant device's name everywhere (the card, Top talkers, its device tracker). Rename the
+  speaker in Home Assistant and the network side follows. Instant On's own name for it, often typed once and never updated, is used only
+  when there's no match.
+- **Rooms:** each client's network link device moves to the same room as the device it matches, every poll, so moving a speaker to
+  another room in Home Assistant moves its network link too. Turn this off with **Keep each client's network link in the same room as its
+  device**. Clients with no match, and your APs and switches, stay wherever you put them. The card's client list shows the room under each name.
+- **Not in Home Assistant:** connected clients that match no Home Assistant device are things on your network you haven't set up: a
+  guest's phone, a new gadget, or something that shouldn't be there. They're counted in `sensor.<site>_clients_not_in_home_assistant` and
+  listed by the card's **Not in HA** filter.
+- **New device alerts:** the first time a client that isn't in Home Assistant connects, the integration shows a notification and fires an
+  `instant_on_new_client` event (with `name`, `mac`, `vendor`, `ip`, `connected_to` and `connection`) that you can use in your own
+  automations. Everything already on the network when you install 0.8.0 counts as known, so you aren't flooded on day one. Each device
+  is reported once: the integration keeps a list of MAC addresses it has seen (in Home Assistant's `.storage`, deleted when you remove the
+  integration). Turn the notification off with **Tell me when a device Home Assistant doesn't know joins the network**; the event always fires.
+
+Expect phones and laptops to show up as "not in Home Assistant". The Home Assistant phone app doesn't record a MAC address, and many phones
+use a private, randomized MAC on Wi-Fi. A guest's phone triggers one alert per private address.
+
 ## Example automations
+
+<details>
+<summary>Push a new-device alert to your phone</summary>
+
+```yaml
+alias: Instant On - new device on the network
+triggers:
+  - trigger: event
+    event_type: instant_on_new_client
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: New device on your network
+      message: >-
+        {{ trigger.event.data.name }} ({{ trigger.event.data.vendor or 'unknown vendor' }})
+        on {{ trigger.event.data.connected_to }}
+```
+</details>
 
 <details>
 <summary>Notify when an access point goes offline</summary>
@@ -424,6 +472,7 @@ integrations. This is why the account should be dedicated, view-only and used fo
   stay in Home Assistant until you delete them: open the device and choose **Delete**.
 - Top talkers history only covers the time the integration has been running: Instant On reports just the last 24 hours, so the
   7-, 30- and 90-day views fill in day by day after you install 0.6.0 (90 days from 0.7.0; days saved before are kept).
+- Names and rooms go one way, from Home Assistant to the integration. The account is view-only, so Instant On's app keeps its own names.
 - Alerts come from the site summary. The alert detail endpoint isn't used yet.
 - No automated tests yet: each release is checked against live sites by hand.
 

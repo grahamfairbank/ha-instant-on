@@ -20,6 +20,7 @@ from .api import InstantOnClient
 from .const import CONF_ACTIVE_SCAN, CONF_INTERNET, CONF_NAME_LOOKUP, CONF_SHOW_PANEL, DOMAIN, PANEL_ICON, PANEL_TITLE, PANEL_URL_PATH
 from .coordinator import InstantOnCoordinator
 from .entity import site_device_info
+from .ha_devices import HaDevices
 from .history import TalkerHistory
 from .internet import InternetCoordinator
 from .names import ClientNamer
@@ -82,6 +83,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: InstantOnConfigEntry) ->
         await namer.async_load()
         entry.async_on_unload(namer.async_cancel)
         coordinator.namer = namer
+    ha = HaDevices(hass, entry.entry_id)
+    await ha.async_load()
+    for unsub in ha.async_listen():
+        entry.async_on_unload(unsub)
+    coordinator.ha = ha
     history = TalkerHistory(hass, entry.entry_id)
     await history.async_load()
     coordinator.history = history
@@ -130,8 +136,8 @@ async def async_remove_config_entry_device(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: InstantOnConfigEntry) -> None:
-    """Delete this entry's saved data (talker history, last speed test) when it's removed."""
-    for key in (f"{DOMAIN}.talkers.{entry.entry_id}", f"{DOMAIN}.speedtest.{entry.entry_id}"):
+    """Delete this entry's saved data (talker history, last speed test, clients seen) when it's removed."""
+    for key in (f"{DOMAIN}.talkers.{entry.entry_id}", f"{DOMAIN}.speedtest.{entry.entry_id}", f"{DOMAIN}.seen.{entry.entry_id}"):
         await Store(hass, 1, key).async_remove()
 
 

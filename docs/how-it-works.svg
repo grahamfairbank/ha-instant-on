@@ -9,7 +9,8 @@
 <text x="150" y="188" text-anchor="middle" font-size="13" fill="#1b2230">sidebar view, entities and</text>
 <text x="150" y="206" text-anchor="middle" font-size="13" fill="#1b2230">automations: presence for</text>
 <text x="150" y="224" text-anchor="middle" font-size="13" fill="#1b2230">every client, device online</text>
-<text x="150" y="242" text-anchor="middle" font-size="13" fill="#1b2230">status, site health</text>
+<text x="150" y="242" text-anchor="middle" font-size="13" fill="#1b2230">status, site health, and</text>
+<text x="150" y="260" text-anchor="middle" font-size="13" fill="#1b2230">new-device alerts</text>
 <rect x="320" y="100" width="560" height="408" rx="12" fill="#fafdfb" stroke="#2f9e55" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="334" y="122" text-anchor="start" font-size="14" font-weight="700" fill="#2f9e55">Home Assistant: custom_components/instant_on (hub + coordinator)</text>
 <rect x="338" y="132" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
@@ -33,16 +34,17 @@
 <text x="464" y="370" text-anchor="middle" font-size="13" fill="#1b2230">latency, jitter, loss, DNS and</text>
 <text x="464" y="388" text-anchor="middle" font-size="13" fill="#1b2230">HTTPS checks every 30 s; speed tests</text>
 <rect x="610" y="320" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
-<text x="736" y="346" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">ClientNamer</text>
-<text x="736" y="370" text-anchor="middle" font-size="13" fill="#1b2230">names from Instant On, Home</text>
-<text x="736" y="388" text-anchor="middle" font-size="13" fill="#1b2230">Assistant, mDNS, DHCP, DNS, NetBIOS</text>
+<text x="736" y="346" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">ClientNamer + HaDevices</text>
+<text x="736" y="366" text-anchor="middle" font-size="13" fill="#1b2230">names: Home Assistant first, then</text>
+<text x="736" y="382" text-anchor="middle" font-size="13" fill="#1b2230">Instant On, mDNS, DHCP, DNS; rooms</text>
+<text x="736" y="398" text-anchor="middle" font-size="13" fill="#1b2230">follow the matching HA device</text>
 <rect x="338" y="414" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
 <text x="464" y="440" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">TalkerHistory (history.py)</text>
 <text x="464" y="464" text-anchor="middle" font-size="13" fill="#1b2230">saves each client's 24 h data total</text>
 <text x="464" y="482" text-anchor="middle" font-size="13" fill="#1b2230">once a day; keeps 90 days</text>
 <rect x="610" y="414" width="252" height="82" rx="10" fill="#fdf3e3" stroke="#e0a030" stroke-width="2"/>
 <text x="736" y="436" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2230">Data kept in Home Assistant</text>
-<text x="736" y="456" text-anchor="middle" font-size="12" fill="#1b2230">config entry and options; name cache;</text>
+<text x="736" y="456" text-anchor="middle" font-size="12" fill="#1b2230">options; name cache; clients seen;</text>
 <text x="736" y="472" text-anchor="middle" font-size="12" fill="#1b2230">last speed test; 90 days of daily</text>
 <text x="736" y="488" text-anchor="middle" font-size="12" fill="#1b2230">talker totals; recorder history</text>
 <path d="M590,455 L608,455" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
@@ -98,11 +100,11 @@
 <rect x="721" y="530" width="211" height="130" rx="10" fill="#f7f8fa" stroke="#9aa3b2" stroke-width="1.5"/>
 <circle cx="743" cy="554" r="13" fill="#1b2230"/>
 <text x="743" y="559" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
-<text x="763" y="559" text-anchor="start" font-size="14" font-weight="700" fill="#1b2230">Name the clients</text>
-<text x="733" y="586" text-anchor="start" font-size="12.5" fill="#1b2230">Fills in names, vendor and type</text>
-<text x="733" y="603" text-anchor="start" font-size="12.5" fill="#1b2230">from local sources, cached for</text>
-<text x="733" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">6 hours. MAC addresses never</text>
-<text x="733" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">leave the network.</text>
+<text x="763" y="559" text-anchor="start" font-size="14" font-weight="700" fill="#1b2230">Match and name</text>
+<text x="733" y="586" text-anchor="start" font-size="12.5" fill="#1b2230">Matches clients to Home Assistant</text>
+<text x="733" y="603" text-anchor="start" font-size="12.5" fill="#1b2230">devices by MAC (their names and</text>
+<text x="733" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">rooms win); unknown devices are</text>
+<text x="733" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">counted and announced once.</text>
 <path d="M933,595 L947,595" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <rect x="948" y="530" width="211" height="130" rx="10" fill="#f7f8fa" stroke="#9aa3b2" stroke-width="1.5"/>
 <circle cx="970" cy="554" r="13" fill="#1b2230"/>
@@ -121,6 +123,6 @@
 <text x="362" y="706" text-anchor="start" font-size="12" fill="#444">Data kept</text>
 <rect x="440" y="694" width="14" height="14" rx="3" fill="#f1ecfb" stroke="#7d5bc6"/>
 <text x="462" y="706" text-anchor="start" font-size="12" fill="#444">What you see</text>
-<text x="1160" y="706" text-anchor="end" font-size="11" fill="#888">docs/how-it-works.svg · 2026-12-06 · v0.7.0</text>
+<text x="1160" y="706" text-anchor="end" font-size="11" fill="#888">docs/how-it-works.svg · 2026-12-06 · v0.8.0</text>
 </g>
 </svg>

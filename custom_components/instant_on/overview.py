@@ -107,6 +107,8 @@ def _client_row(c: dict, label) -> dict[str, Any]:
     return {
         "name": lab["name"],
         "source": lab.get("source"),
+        "area": lab.get("area"),
+        "in_ha": lab.get("in_ha"),
         "vendor": lab.get("vendor"),
         "kind": lab.get("kind"),
         "mac": client_mac(c),

@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.7.2";
+const VERSION = "0.8.0";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -174,6 +174,7 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .crow .ic{color:var(--violet);display:flex} .crow .ic.wired{color:var(--cyan)}
 .crow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crow .sub{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .room{color:var(--cyan)}
 .src{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;color:var(--dim);vertical-align:1px}
 .src.vendor,.src.random_mac,.src.mac{color:var(--amber);border-color:#ffc24a55}
 @container (max-width:700px){.crow{grid-template-columns:22px minmax(0,1fr) 92px}.crow .c3,.crow .c4{display:none}}
@@ -601,7 +602,9 @@ class InstantOnCard extends HTMLElement {
     const f = this._cfilter || "online";
     const filters = { online: (c) => c.online, wireless: (c) => c.online && c.type === "wireless", wired: (c) => c.online && c.type === "wired",
       lookedup: (c) => !["instant_on", "home_assistant"].includes(c.source), offline: (c) => !c.online, all: () => true };
-    const labels = { online: "Online", wireless: "Wireless", wired: "Wired", lookedup: "Named by lookup", offline: "Recently seen", all: "All" };
+    // Online clients that match no Home Assistant device: anything on the network you haven't set up.
+    if (all.some((c) => c.in_ha !== undefined && c.in_ha !== null)) filters.notinha = (c) => c.online && !c.in_ha;
+    const labels = { online: "Online", wireless: "Wireless", wired: "Wired", lookedup: "Named by lookup", offline: "Recently seen", all: "All", notinha: "Not in HA" };
     const rows = all.filter(filters[f] || filters.online);
     const limit = this._cshowall ? rows.length : 15;
     const srcName = { instant_on: "", home_assistant: "HA", mdns: "mDNS", dhcp: "DHCP", dns: "DNS", netbios: "NetBIOS", vendor: "vendor", random_mac: "private", mac: "MAC" };
@@ -611,7 +614,7 @@ class InstantOnCard extends HTMLElement {
         const tip = [c.mac, c.vendor, ...Object.entries(c.hostnames || {}).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join(" · ");
         const src = srcName[c.source] || "";
         return `<div class="crow ${c.online ? "" : "off"}" title="${esc(tip)}"><span class="ic ${c.type}">${icon(c.kind || (c.type === "wireless" ? "client" : "switch"), 16)}</span>
-          <div class="nm">${esc(c.name)}${src ? `<span class="src ${c.source}">${src}</span>` : ""}<div class="sub mono">${esc(c.mac || "")}</div></div>
+          <div class="nm">${esc(c.name)}${src ? `<span class="src ${c.source}">${src}</span>` : ""}<div class="sub">${c.area ? `<span class="room">${esc(c.area)}</span> · ` : ""}<span class="mono">${esc(c.mac || "")}</span></div></div>
           <div class="c3"><div class="nm small">${esc(c.vendor || "—")}</div><div class="sub">${esc(c.kind || "")}</div></div>
           <div class="c4"><div class="nm small">${esc(c.via || "")}${c.port ? ` · port ${c.port}` : c.band ? ` · ${band(c.band)}` : ""}</div><div class="sub">${c.signal ? `signal ${esc(c.signal)}` : c.type}</div></div>
           <div class="mono small" style="text-align:right">${esc(c.ip || "—")}</div></div>`;

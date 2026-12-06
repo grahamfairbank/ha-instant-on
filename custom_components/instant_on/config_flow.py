@@ -15,8 +15,10 @@ from .api import InstantOnAuthError, InstantOnClient, InstantOnError
 from .const import (
     CONF_ACCEPT_RISK,
     CONF_ACTIVE_SCAN,
+    CONF_FOLLOW_ROOMS,
     CONF_INTERNET,
     CONF_NAME_LOOKUP,
+    CONF_NOTIFY_NEW,
     CONF_SCAN_INTERVAL,
     CONF_SHOW_PANEL,
     CONF_SITES,
@@ -157,6 +159,8 @@ class InstantOnOptionsFlow(OptionsFlow):
                     vol.Required(CONF_INTERNET, default=opts.get(CONF_INTERNET, True)): bool,
                     vol.Required(CONF_NAME_LOOKUP, default=opts.get(CONF_NAME_LOOKUP, True)): bool,
                     vol.Required(CONF_ACTIVE_SCAN, default=opts.get(CONF_ACTIVE_SCAN, False)): bool,
+                    vol.Required(CONF_FOLLOW_ROOMS, default=opts.get(CONF_FOLLOW_ROOMS, True)): bool,
+                    vol.Required(CONF_NOTIFY_NEW, default=opts.get(CONF_NOTIFY_NEW, True)): bool,
                     vol.Required(
                         CONF_SPEEDTEST_HOURS, default=opts.get(CONF_SPEEDTEST_HOURS, DEFAULT_SPEEDTEST_HOURS)
                     ): vol.All(vol.Coerce(int), vol.Range(min=0, max=168)),

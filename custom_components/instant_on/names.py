@@ -449,6 +449,9 @@ class ClientNamer:
                 continue
             if any(ident[0] == DOMAIN for ident in dev.identifiers):  # some integrations (Bond) use 3-part identifiers
                 continue
+            entries = [self.hass.config_entries.async_get_entry(eid) for eid in dev.config_entries]
+            if all(e is None or e.domain == DOMAIN for e in entries):  # our own client trackers ("Network link: …")
+                continue
             name = dev.name_by_user or dev.name
             if not name or is_mac_like(name):
                 continue

@@ -587,11 +587,13 @@
      "port": null,
      "band": "5ghz",
      "signal": "good",
-     "down": null
+     "down": null,
+     "area": null,
+     "in_ha": false
     },
     {
      "name": "Kitchen",
-     "source": "mdns",
+     "source": "home_assistant",
      "vendor": "Sonos",
      "kind": "speaker",
      "mac": "02:11:22:33:44:02",
@@ -605,11 +607,13 @@
      "port": 12,
      "band": null,
      "signal": null,
-     "down": null
+     "down": null,
+     "area": "Kitchen",
+     "in_ha": true
     },
     {
      "name": "Living Room",
-     "source": "mdns",
+     "source": "home_assistant",
      "vendor": "Sonos",
      "kind": "speaker",
      "mac": "02:11:22:33:44:03",
@@ -623,11 +627,13 @@
      "port": 12,
      "band": null,
      "signal": null,
-     "down": null
+     "down": null,
+     "area": "Living Room",
+     "in_ha": true
     },
     {
      "name": "HP OfficeJet Pro 9010",
-     "source": "mdns",
+     "source": "home_assistant",
      "vendor": "HP",
      "kind": "printer",
      "mac": "02:11:22:33:44:04",
@@ -639,7 +645,9 @@
      "port": 3,
      "band": null,
      "signal": null,
-     "down": null
+     "down": null,
+     "area": "Office",
+     "in_ha": true
     },
     {
      "name": "media-server",
@@ -657,7 +665,9 @@
      "port": 6,
      "band": null,
      "signal": null,
-     "down": null
+     "down": null,
+     "area": "Basement",
+     "in_ha": true
     },
     {
      "name": "Doorbell camera",
@@ -673,7 +683,9 @@
      "port": null,
      "band": "2.4ghz",
      "signal": "fair",
-     "down": null
+     "down": null,
+     "area": "Front porch",
+     "in_ha": true
     },
     {
      "name": "Nintendo \u00b7 3c:4d:5e",
@@ -689,7 +701,9 @@
      "port": 13,
      "band": null,
      "signal": null,
-     "down": null
+     "down": null,
+     "area": null,
+     "in_ha": false
     },
     {
      "name": "Withings \u00b7 7a:8b:9c",
@@ -705,7 +719,9 @@
      "port": null,
      "band": "2.4ghz",
      "signal": "good",
-     "down": null
+     "down": null,
+     "area": null,
+     "in_ha": false
     },
     {
      "name": "Private address \u00b7 9a:bc:de",
@@ -721,7 +737,9 @@
      "port": null,
      "band": "5ghz",
      "signal": "good",
-     "down": null
+     "down": null,
+     "area": null,
+     "in_ha": false
     },
     {
      "name": "Tablet",
@@ -737,7 +755,9 @@
      "port": null,
      "band": "5ghz",
      "signal": null,
-     "down": null
+     "down": null,
+     "area": null,
+     "in_ha": false
     }
    ],
    "top_history": {

@@ -69,6 +69,7 @@ The integration follows the standard Home Assistant **hub + coordinator** patter
 | `button.py` | **Run speed test** button. |
 | `history.py` | `TalkerHistory`: saves each client's (or switch port's) 24-hour data total once a day, keeps 90 days in `.storage/instant_on.talkers.<entry_id>`, and returns the top flows for 7, 30 or 90 days. `daily_flows()` / `top_rows()` build the 1-day view from live data. See [Top talkers history](#top-talkers-history). |
 | `names.py` | `ClientNamer`: resolves and caches names, vendor and device type per client MAC. See [Client names](#client-names). |
+| `ha_devices.py` | `HaDevices`: MAC → Home Assistant device index (name, room), keeps network link devices' names and rooms in step, and reports new clients that aren't in Home Assistant. See [Home Assistant devices](#home-assistant-devices). |
 | `diagnostics.py` | Dumps the coordinator data with credentials and personal fields redacted. |
 | `frontend/instant-on-card.js` | The dashboard card (`instant-on-card`) and the sidebar panel (`instant-on-panel`): dependency-free web components, no build step. |
 
@@ -189,7 +190,31 @@ Per refresh:
 when it's more than 30 days old. If the download fails, the cached copy is used. **Cache:** `.storage/instant_on.client_names`.
 
 `overview.build_site(..., label)` uses the labels for Top talkers and builds `client_list` (every client, online first) for the card's
-Clients section.
+Clients section. Everything outside `names.py` calls `coordinator.label(client)` instead, which lays the Home Assistant match on top
+(next section), so a Home Assistant device's name beats the Instant On name. It works with name lookup off too.
+
+## Home Assistant devices
+
+`HaDevices` (`ha_devices.py`, on `coordinator.ha`, always on) indexes every device-registry entry that has a MAC connection, isn't
+disabled and belongs to at least one other integration (devices that only this integration owns, such as its own client trackers, APs and
+switches, are skipped). Each entry gives `{device_id, name (yours first), area_id, area name}`. The index is rebuilt lazily after a
+`device_registry_updated` or `area_registry_updated` event, so a poll costs a dictionary lookup per client.
+
+`coordinator.label(client)` = the `ClientNamer` label (or Instant On's name) plus `area` and `in_ha`; with a match, `name` becomes the Home
+Assistant device's name and `source` becomes `home_assistant`. Client rows in the card payload carry `area` and `in_ha`.
+
+After each successful poll, `coordinator._check_ha()`:
+
+1. **`sync_links(rooms)`**: for each of this entry's devices with a MAC connection and no `instant_on` identifier (the network link devices
+   created for client trackers), sets the registry `name` to the matched device's name (a `name_by_user` still wins) and, when **Keep each
+   client's network link in the same room as its device** is on, `area_id` to the matched device's room. Nothing happens without a match or
+   when the matched device has no room. A matched client's tracker returns `name = None`, so its friendly name is the device name alone.
+2. **`check_new(clients, label, notify)`**: compares client MACs with `.storage/instant_on.seen.<entry_id>` (`{mac: first_seen}`). On the
+   first run it records every current client silently. After that, each MAC not in the list is added. If it's online and matches no Home
+   Assistant device, it fires `instant_on_new_client` (`mac`, `name`, `vendor`, `ip`, `connected_to`, `connection`) and, when **Tell me when
+   a device Home Assistant doesn't know joins the network** is on, creates a persistent notification with id `instant_on_new_<mac>`.
+3. **`not_in_ha`**: online clients per site with no match, read by `sensor.<site>_clients_not_in_home_assistant` (count, with up to 50
+   clients in the `clients` attribute, which isn't recorded).
 
 ## Top talkers history
 

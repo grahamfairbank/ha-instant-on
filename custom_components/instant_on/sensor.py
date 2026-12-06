@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import InstantOnConfigEntry
-from .const import is_online, is_wireless
+from .const import client_mac, is_online, is_wireless
 from .coordinator import SiteData
 from .entity import InstantOnEntity, InternetEntity, inventory_device_info, inventory_id, site_device_info
 from .internet import STATES
@@ -95,6 +95,8 @@ async def async_setup_entry(
             for desc in DEVICE_SENSORS:
                 if desc.exists_fn(dev):
                     entities.append(DeviceSensor(coordinator, site_id, dev_id, dev, desc))
+    if coordinator.ha:
+        entities += [NotInHaSensor(coordinator, site_id) for site_id in coordinator.data]
     if coordinator.internet:
         entities += [InternetSensor(coordinator.internet, desc) for desc in INTERNET_SENSORS]
     async_add_entities(entities)
@@ -123,6 +125,32 @@ class SiteSensor(InstantOnEntity, SensorEntity):
         if self.entity_description.key == "health_score":
             return {"health": site.get("health"), "reason": site.get("healthReason")}
         return None
+
+
+class NotInHaSensor(InstantOnEntity, SensorEntity):
+    """Online clients whose MAC matches no device in Home Assistant: things on the network you haven't set up."""
+
+    _attr_translation_key = "not_in_ha"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"clients"})
+
+    def __init__(self, coordinator, site_id: str) -> None:
+        super().__init__(coordinator, site_id)
+        self._attr_unique_id = f"{site_id}_not_in_ha"
+        self._attr_device_info = site_device_info(coordinator.data[site_id])
+
+    @property
+    def native_value(self) -> int | None:
+        return len(self.coordinator.not_in_ha.get(self.site_id, [])) if self.site_data else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        rows = []
+        for c in self.coordinator.not_in_ha.get(self.site_id, [])[:50]:
+            lab = self.coordinator.label(c)
+            rows.append({"name": lab["name"], "mac": client_mac(c), "vendor": lab.get("vendor"), "ip": lab.get("ip"),
+                         "connected_to": c.get("deviceName")})
+        return {"clients": sorted(rows, key=lambda r: (r["name"] or "").lower())}
 
 
 @dataclass(frozen=True, kw_only=True)
