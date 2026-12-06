@@ -76,13 +76,13 @@ The card is one plain JavaScript file, `custom_components/instant_on/frontend/in
 ## Pull requests
 
 - One change per PR, with a clear description and the Home Assistant version you tested with.
-- Add an entry under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
+- Add an entry to [CHANGELOG.md](CHANGELOG.md) under an `## [Unreleased]` heading at the top (add the heading if it isn't there).
 - CI runs `hassfest` and the HACS validator. Both must pass.
 
 ## Releasing
 
 1. Bump `version` in `custom_components/instant_on/manifest.json`, and `VERSION` at the top of `frontend/instant-on-card.js`.
-2. Move the **Unreleased** changelog entries under the new version, and update the version badge in the README.
+2. Rename the `## [Unreleased]` changelog heading to the new version and date (don't leave an empty Unreleased heading behind), and update the version badge in the README.
 3. Commit and push, then tag and push the tag:
 
    ```bash

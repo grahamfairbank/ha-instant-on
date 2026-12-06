@@ -6,6 +6,6 @@
 
 ## Checklist
 - [ ] `ruff check` and `ruff format` pass
-- [ ] Changelog entry added under **Unreleased**
+- [ ] Changelog entry added under an `## [Unreleased]` heading
 - [ ] New API fields documented in `docs/API.md`
 - [ ] No credentials, tokens or personal data in the code, tests or screenshots
