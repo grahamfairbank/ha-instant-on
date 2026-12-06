@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-06
+
+### Fixed
+- **The card no longer jumps when you switch the Top talkers period.** Switching redrew the whole card, so the rings replayed
+  their animation, and the panel grew or shrank with the number of rows, moving everything below it. Now only Top talkers
+  redraws, and it keeps the height of its tallest period. The **Now** view also gets a one-line note, like the other periods.
+
 ## [0.7.0] - 2026-12-06
 
 ### Added

@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.7.0";
+const VERSION = "0.7.1";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -168,7 +168,7 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .tmodes button{white-space:nowrap}
 .tmodes .sm{display:none}
 @media (max-width:520px){.tmodes button{padding:4px 8px}.tmodes .lg{display:none}.tmodes .sm{display:inline}}
-.tnote{font-size:11px;color:var(--dim);margin:-4px 0 6px}
+.tnote{font-size:11px;line-height:1.4;min-height:2.8em;color:var(--dim);margin:-4px 0 6px}
 .crow{display:grid;grid-template-columns:22px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) 110px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
 .crow:first-of-type{border-top:0} .crow.off{opacity:.45}
 .crow .ic{color:var(--violet);display:flex} .crow .ic.wired{color:var(--cyan)}
@@ -285,13 +285,50 @@ class InstantOnCard extends HTMLElement {
     const btn = root.querySelector("#speedbtn");
     if (btn) btn.addEventListener("click", () => this._runSpeedtest());
     root.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { this._cfilter = b.dataset.cf; this._cshowall = false; this._render(); }));
-    root.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => {
-      this._tmode = b.dataset.tm;
-      try { localStorage.setItem("instant-on-talkers", this._tmode); } catch (e) { /* private window */ }
-      this._render();
-    }));
+    this._bindTalkers(root);
+    this._holdTalkers(root.querySelector("[data-talkers]"));
     const more = root.querySelector("[data-cshow]");
     if (more) more.addEventListener("click", () => { this._cshowall = !this._cshowall; this._render(); });
+  }
+
+  _bindTalkers(root) {
+    root.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => {
+      if (b.dataset.tm === this._tmode) return;
+      this._tmode = b.dataset.tm;
+      try { localStorage.setItem("instant-on-talkers", this._tmode); } catch (e) { /* private window */ }
+      // Redraw only Top talkers: redrawing the whole card replays the ring animations and lets the page move.
+      const old = this.shadowRoot.querySelector("[data-talkers]");
+      const tmp = document.createElement("div");
+      tmp.innerHTML = this._site ? this._talkers(this._site) : "";
+      const fresh = tmp.firstElementChild;
+      if (!old || !fresh) return this._render();
+      old.replaceWith(fresh);
+      this._holdTalkers(fresh, false);
+      this._bindTalkers(fresh);
+    }));
+  }
+
+  // Size Top talkers to its tallest period (more rows, a longer note) so switching periods never grows or shrinks
+  // the panel and moves everything below it. Full redraws (new data) measure every period again; a switch reuses it.
+  _holdTalkers(panel, measure = true) {
+    if (!panel || !this._site) return;
+    const w = panel.offsetWidth;
+    if (measure || w !== this._talkW) {
+      this._talkW = w;
+      this._talkH = 0;
+      const keep = this._tmode;
+      const probe = document.createElement("div");
+      probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${w}px`;
+      panel.parentNode.appendChild(probe);
+      for (const [k] of TALK_MODES) {
+        this._tmode = k;
+        probe.innerHTML = this._talkers(this._site);
+        this._talkH = Math.max(this._talkH, probe.firstElementChild ? probe.firstElementChild.offsetHeight : 0);
+      }
+      this._tmode = keep;
+      probe.remove();
+    }
+    if (this._talkH) panel.style.minHeight = `${this._talkH}px`;
   }
 
   _status(s) {
@@ -586,13 +623,15 @@ class InstantOnCard extends HTMLElement {
       }
     } else if (!live && want === 1) {
       note = "Data used in the last 24 hours, as reported by Instant On.";
+    } else {
+      note = "Speed right now, as reported by Instant On.";
     }
     const val = (n) => (live ? rate(n) : bytes(n));
     const toggle = Object.keys(hist).length
       ? `<span class="tmodes">${TALK_MODES.filter(([k]) => k === "now" || hist[k]).map(([k, l, sh]) => `<button data-tm="${k}" class="${k === mode ? "on" : ""}" title="${l}"><span class="lg">${l}</span><span class="sm">${sh}</span></button>`).join("")}</span>`
       : "<span>right now</span>";
-    return `<div class="panel"><h3><span>Top talkers</span>${toggle}</h3>
-      ${note ? `<div class="tnote">${note}</div>` : ""}
+    return `<div class="panel" data-talkers><h3><span>Top talkers</span>${toggle}</h3>
+      <div class="tnote">${note}</div>
       ${t.length ? "" : `<div class="tnote">Nothing to show yet.</div>`}
       ${t.map((c) => `<div class="talk"><span class="ic">${icon(c.kind || (c.type === "wireless" ? "client" : "switch"), 16)}</span>
         <div class="nm">${esc(c.name)}${c.others ? ` <span class="dim">+${c.others} on port</span>` : ""}<div class="small dim">${esc(c.via || "")}${c.port ? ` · port ${c.port}` : ""}${c.band ? ` · ${band(c.band)}` : ""}</div></div>
