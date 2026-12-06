@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.6.2";
+const VERSION = "0.7.0";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -31,7 +31,7 @@ const bytes = (b) => {
   if (b >= 1e3) return `${(b / 1e3).toFixed(0)} kB`;
   return `${b} B`;
 };
-const TALK_MODES = [["now", "Now"], ["1", "1 day"], ["7", "7 days"], ["30", "30 days"]];
+const TALK_MODES = [["now", "Now", "Now"], ["1", "1 day", "1d"], ["7", "7 days", "7d"], ["30", "30 days", "30d"], ["90", "90 days", "90d"]];
 const fmtUptime = (s) => {
   if (s == null) return "–";
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600);
@@ -165,6 +165,9 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .tmodes button{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:0;padding:4px 10px;cursor:pointer}
 .tmodes button+button{border-left:1px solid var(--line)}
 .tmodes button.on{color:var(--cyan);background:#3ee0ff12}
+.tmodes button{white-space:nowrap}
+.tmodes .sm{display:none}
+@media (max-width:520px){.tmodes button{padding:4px 8px}.tmodes .lg{display:none}.tmodes .sm{display:inline}}
 .tnote{font-size:11px;color:var(--dim);margin:-4px 0 6px}
 .crow{display:grid;grid-template-columns:22px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) 110px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
 .crow:first-of-type{border-top:0} .crow.off{opacity:.45}
@@ -586,7 +589,7 @@ class InstantOnCard extends HTMLElement {
     }
     const val = (n) => (live ? rate(n) : bytes(n));
     const toggle = Object.keys(hist).length
-      ? `<span class="tmodes">${TALK_MODES.filter(([k]) => k === "now" || hist[k]).map(([k, l]) => `<button data-tm="${k}" class="${k === mode ? "on" : ""}">${l}</button>`).join("")}</span>`
+      ? `<span class="tmodes">${TALK_MODES.filter(([k]) => k === "now" || hist[k]).map(([k, l, sh]) => `<button data-tm="${k}" class="${k === mode ? "on" : ""}" title="${l}"><span class="lg">${l}</span><span class="sm">${sh}</span></button>`).join("")}</span>`
       : "<span>right now</span>";
     return `<div class="panel"><h3><span>Top talkers</span>${toggle}</h3>
       ${note ? `<div class="tnote">${note}</div>` : ""}

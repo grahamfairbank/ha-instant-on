@@ -937,6 +937,72 @@
        "up": 60134400000
       }
      ]
+    },
+    "90": {
+     "days": 12,
+     "since": 1763942400,
+     "rows": [
+      {
+       "name": "Media server",
+       "others": 0,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 6,
+       "band": null,
+       "kind": "computer",
+       "vendor": null,
+       "down": 1249344000000,
+       "up": 54432000000
+      },
+      {
+       "name": "Work laptop",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 610156800000,
+       "up": 179625600000
+      },
+      {
+       "name": "Living room TV",
+       "others": 3,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 12,
+       "band": null,
+       "kind": "tv",
+       "vendor": null,
+       "down": 345254400000,
+       "up": 9331200000
+      },
+      {
+       "name": "Tablet",
+       "others": 0,
+       "type": "wireless",
+       "via": "Bedroom AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 158630400000,
+       "up": 9331200000
+      },
+      {
+       "name": "Doorbell camera",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "2.4ghz",
+       "kind": "camera",
+       "vendor": null,
+       "down": 8294400000,
+       "up": 60134400000
+      }
+     ]
     }
    }
   }

@@ -2,7 +2,7 @@
 
 Instant On only reports each client's data for the last 24 hours (or since it connected, if that's more recent), and
 ignores any request for a longer period. So once a day the integration saves that 24-hour total for every client and
-keeps 30 days of them; the 7- and 30-day views add up the saved days.
+keeps 90 days of them; the 7-, 30- and 90-day views add up the saved days.
 
 Wired clients report the traffic of the switch port they sit behind, so clients sharing a port are one "flow", the
 same as in the live Top talkers list. Wireless clients are keyed by MAC.
@@ -18,7 +18,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, client_mac, is_wireless
 
-KEEP_DAYS = 30
+KEEP_DAYS = 90
 SNAPSHOT_EVERY = 86400 - 600  # once a day; a little slack so the save time doesn't drift with the poll interval
 SAVE_DELAY = 30
 TOP = 8

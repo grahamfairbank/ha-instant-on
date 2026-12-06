@@ -67,7 +67,7 @@ The integration follows the standard Home Assistant **hub + coordinator** patter
 | `device_tracker.py` | One `ScannerEntity` per client MAC. New clients are added as they appear. Created disabled by default. |
 | `internet.py` | `InternetCoordinator`: internet health probes every 30 s, the speed test and its schedule, and `host_link()` (the HA host's own NIC). |
 | `button.py` | **Run speed test** button. |
-| `history.py` | `TalkerHistory`: saves each client's (or switch port's) 24-hour data total once a day, keeps 30 days in `.storage/instant_on.talkers.<entry_id>`, and returns the top flows for 7 or 30 days. `daily_flows()` / `top_rows()` build the 1-day view from live data. See [Top talkers history](#top-talkers-history). |
+| `history.py` | `TalkerHistory`: saves each client's (or switch port's) 24-hour data total once a day, keeps 90 days in `.storage/instant_on.talkers.<entry_id>`, and returns the top flows for 7, 30 or 90 days. `daily_flows()` / `top_rows()` build the 1-day view from live data. See [Top talkers history](#top-talkers-history). |
 | `names.py` | `ClientNamer`: resolves and caches names, vendor and device type per client MAC. See [Client names](#client-names). |
 | `diagnostics.py` | Dumps the coordinator data with credentials and personal fields redacted. |
 | `frontend/instant-on-card.js` | The dashboard card (`instant-on-card`) and the sidebar panel (`instant-on-panel`): dependency-free web components, no build step. |
@@ -202,9 +202,9 @@ Instant On reports each client's data in `dataTraffic.downstreamDataTransferredI
   because every client behind a port reports the port's traffic. Clients that left within the last 24 hours are included.
 - **Saving:** after each poll, `TalkerHistory.record()` saves every flow's `[down, up]` bytes once at least 23 h 50 m have passed
   since the last save (the first save happens on the first poll), plus the names, type, AP or switch port to show it with. It keeps
-  the last 30 saves and drops names no saved day refers to. Writes go through `Store.async_delay_save`, once a day.
-- **Views:** the `instant_on/overview` payload has `top_history` per site: `"1"` from live data, and `"7"` / `"30"` summed over the
-  last 7 or 30 saves, each with `days` (how many saves exist) so the card can say "3 of 7 days so far" and that the data was saved by Home Assistant, not Instant On. Names come from live data
+  the last 90 saves and drops names no saved day refers to. Writes go through `Store.async_delay_save`, once a day.
+- **Views:** the `instant_on/overview` payload has `top_history` per site: `"1"` from live data, and `"7"` / `"30"` / `"90"` summed over the
+  last 7, 30 or 90 saves, each with `days` (how many saves exist) so the card can say "3 of 7 days so far" and that the data was saved by Home Assistant, not Instant On. Names come from live data
   when the client is still known, so name lookups that finish later improve old rows too.
 - **Removal:** `async_remove_entry` deletes the history and speed test files.
 

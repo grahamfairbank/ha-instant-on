@@ -31,11 +31,11 @@ def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
         for site_id, sd in (coordinator.data or {}).items():
             label = coordinator.namer.label if coordinator.namer else None
             site = build_site(sd.site, sd.clients, sd.inventory, label)
-            # Top talkers by data used: last 24 h straight from Instant On, 7 and 30 days from saved daily totals.
+            # Top talkers by data used: last 24 h straight from Instant On, 7, 30 and 90 days from saved daily totals.
             today = daily_flows(sd.clients, label)
             site["top_history"] = {"1": {"days": 1, "rows": top_rows(today)}}
             if coordinator.history:
-                for days in (7, 30):
+                for days in (7, 30, 90):
                     site["top_history"][str(days)] = coordinator.history.period(site_id, days, today)
             # Entity ids the card can pull history for.
             site["entities"] = {

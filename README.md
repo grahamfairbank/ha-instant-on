@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml/badge.svg)](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.6.2-blue)
+![Version](https://img.shields.io/badge/version-0.7.0-blue)
 
 [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=grahamfairbank&repository=ha-instant-on&category=integration)
 
@@ -49,7 +49,7 @@ the online status of each AP and switch and the health of each site.
 - **Per-site sensors**: total, wireless and wired client counts, network device count, active alerts, health score
 - Set up entirely in the UI, with site selection, re-authentication and options (poll interval, client tracking on/off)
 - **Internet health** like a network monitor: latency, jitter, packet loss, DNS and HTTPS checks every 30 s, uptime, a 7-day status strip and scheduled speed tests, with a warning when the Home Assistant host's own network port limits the result
-- A **Network** sidebar view, added automatically, and a built-in **mission-control dashboard card** with a live network map, health and client rings, 24 h throughput, PoE budget, AP radio use, switch port grids and top talkers (right now, or by data used over 1, 7 or 30 days)
+- A **Network** sidebar view, added automatically, and a built-in **mission-control dashboard card** with a live network map, health and client rings, 24 h throughput, PoE budget, AP radio use, switch port grids and top talkers (right now, or by data used over 1, 7, 30 or 90 days)
 - Downloadable **diagnostics** with personal data redacted
 - Supports multiple sites per account and multiple accounts
 
@@ -168,7 +168,7 @@ restart. Your settings and entities are kept.
 ### Which version am I running?
 
 - **HACS** shows the installed version on the integration's HACS page.
-- The card prints its version in the browser console (`INSTANT-ON-CARD 0.6.2`). If that's older than the version you installed, refresh the
+- The card prints its version in the browser console (`INSTANT-ON-CARD 0.7.0`). If that's older than the version you installed, refresh the
   browser as above.
 
 Settings, entities and history are kept across updates. Nothing is reset unless the changelog says so.
@@ -192,18 +192,18 @@ type: custom:instant-on-card
 | `aps` | Each AP's radios: band, channel, width, airtime utilization, clients, transmit power |
 | `switches` | Port grids: link speed, uplinks, PoE (⚡). Hover a port for its peer, power and throughput. |
 | `clients` | Every client with its best name (and where the name came from), vendor, device type, AP or switch port, and IP. Filters: online, wireless, wired, named by lookup, recently seen. |
-| `talkers` | The busiest clients. A switch in the header picks **Now** (live throughput) or data used over **1 day**, **7 days** or **30 days**. Clients behind the same switch port are grouped, because the API reports port traffic for each of them. See [Top talkers history](#top-talkers-history). |
+| `talkers` | The busiest clients. A switch in the header picks **Now** (live throughput) or data used over **1 day**, **7 days**, **30 days** or **90 days**. Clients behind the same switch port are grouped, because the API reports port traffic for each of them. See [Top talkers history](#top-talkers-history). |
 
 The card uses a fixed dark "mission control" palette, whatever your Home Assistant theme. History sparklines fill in as Home Assistant records the sensors.
 
 ### Top talkers history
 
 Instant On only reports each client's data for the last 24 hours, so **1 day** works straight away. It has no longer history, so
-the integration builds its own: it saves every client's 24-hour total once a day, keeps the last 30 days, and adds them up.
+the integration builds its own: it saves every client's 24-hour total once a day, keeps the last 90 days, and adds them up.
 
-**The 7- and 30-day views need that many days of running before they're complete.** Saving starts when you install 0.6.0, so on
-day 3 the 7-day view covers only 3 days (the card says "Saved by Home Assistant, not Instant On: 3 of 7 days so far"), and the 30-day view is complete after 30 days.
-History from before you installed it can't be recovered. The saved totals (about 150 KB for 30 days) live in
+**The 7-, 30- and 90-day views need that many days of running before they're complete.** Saving starts when you install 0.6.0, so on
+day 3 the 7-day view covers only 3 days (the card says "Saved by Home Assistant, not Instant On: 3 of 7 days so far"), the 30-day view is complete after 30 days and the 90-day view after 90.
+History from before you installed it can't be recovered. The saved totals (about 450 KB for 90 days) live in
 `.storage/instant_on.talkers.<entry_id>` on your Home Assistant and are deleted if you remove the integration. If Home Assistant is
 off when a day's save is due, that day is saved when it starts again, so a long outage leaves a gap. The card remembers the view you
 picked in each browser.
@@ -423,7 +423,7 @@ integrations. This is why the account should be dedicated, view-only and used fo
 - New APs and switches are added automatically on the next poll (the integration reloads itself once). Devices you remove from Instant On
   stay in Home Assistant until you delete them: open the device and choose **Delete**.
 - Top talkers history only covers the time the integration has been running: Instant On reports just the last 24 hours, so the
-  7- and 30-day views fill in day by day after you install 0.6.0.
+  7-, 30- and 90-day views fill in day by day after you install 0.6.0 (90 days from 0.7.0; days saved before are kept).
 - Alerts come from the site summary. The alert detail endpoint isn't used yet.
 - No automated tests yet: each release is checked against live sites by hand.
 

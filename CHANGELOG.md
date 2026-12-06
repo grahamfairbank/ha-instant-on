@@ -5,6 +5,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+### Added
+- **90 days in Top talkers.** The switch now offers **Now**, **1 day**, **7 days**, **30 days** and **90 days**. The integration keeps
+  90 daily totals instead of 30 (about 450 KB). Days already saved by 0.6.x are kept, so the 90-day view starts from those and is
+  complete 90 days after you installed 0.6.0. Like the 7- and 30-day views, it says the data was saved by Home Assistant, not Instant On.
+
+### Changed
+- On narrow screens the period switch uses short labels (Now, 1D, 7D, 30D, 90D) so it fits on one line.
+
 ## [0.6.2] - 2026-12-06
 
 ### Changed
