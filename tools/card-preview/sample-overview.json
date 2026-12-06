@@ -739,7 +739,206 @@
      "signal": null,
      "down": null
     }
-   ]
+   ],
+   "top_history": {
+    "1": {
+     "days": 1,
+     "rows": [
+      {
+       "name": "Media server",
+       "others": 0,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 6,
+       "band": null,
+       "kind": "computer",
+       "vendor": null,
+       "down": 104112000000,
+       "up": 4536000000
+      },
+      {
+       "name": "Living room TV",
+       "others": 3,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 12,
+       "band": null,
+       "kind": "tv",
+       "vendor": null,
+       "down": 44755200000,
+       "up": 1209600000
+      },
+      {
+       "name": "Work laptop",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 27734400000,
+       "up": 8164800000
+      },
+      {
+       "name": "Tablet",
+       "others": 0,
+       "type": "wireless",
+       "via": "Bedroom AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 8812800000,
+       "up": 518400000
+      },
+      {
+       "name": "Doorbell camera",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "2.4ghz",
+       "kind": "camera",
+       "vendor": null,
+       "down": 950400000,
+       "up": 6890400000
+      }
+     ]
+    },
+    "7": {
+     "days": 7,
+     "since": null,
+     "rows": [
+      {
+       "name": "Media server",
+       "others": 0,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 6,
+       "band": null,
+       "kind": "computer",
+       "vendor": null,
+       "down": 728784000000,
+       "up": 31752000000
+      },
+      {
+       "name": "Work laptop",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 291211200000,
+       "up": 85730400000
+      },
+      {
+       "name": "Living room TV",
+       "others": 3,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 12,
+       "band": null,
+       "kind": "tv",
+       "vendor": null,
+       "down": 268531200000,
+       "up": 7257600000
+      },
+      {
+       "name": "Doorbell camera",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "2.4ghz",
+       "kind": "camera",
+       "vendor": null,
+       "down": 7862400000,
+       "up": 57002400000
+      },
+      {
+       "name": "Tablet",
+       "others": 0,
+       "type": "wireless",
+       "via": "Bedroom AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 53978400000,
+       "up": 3175200000
+      }
+     ]
+    },
+    "30": {
+     "days": 12,
+     "since": null,
+     "rows": [
+      {
+       "name": "Media server",
+       "others": 0,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 6,
+       "band": null,
+       "kind": "computer",
+       "vendor": null,
+       "down": 1249344000000,
+       "up": 54432000000
+      },
+      {
+       "name": "Work laptop",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 610156800000,
+       "up": 179625600000
+      },
+      {
+       "name": "Living room TV",
+       "others": 3,
+       "type": "wired",
+       "via": "Core Switch",
+       "port": 12,
+       "band": null,
+       "kind": "tv",
+       "vendor": null,
+       "down": 345254400000,
+       "up": 9331200000
+      },
+      {
+       "name": "Tablet",
+       "others": 0,
+       "type": "wireless",
+       "via": "Bedroom AP",
+       "port": null,
+       "band": "5ghz",
+       "kind": "apple",
+       "vendor": null,
+       "down": 158630400000,
+       "up": 9331200000
+      },
+      {
+       "name": "Doorbell camera",
+       "others": 0,
+       "type": "wireless",
+       "via": "Living Room AP",
+       "port": null,
+       "band": "2.4ghz",
+       "kind": "camera",
+       "vendor": null,
+       "down": 8294400000,
+       "up": 60134400000
+      }
+     ]
+    }
+   }
   }
  ],
  "internet": {
