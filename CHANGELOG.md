@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- README: made it clearer that the 7- and 30-day Top talkers views need 7 or 30 days of running to be complete, because Instant On
+  has no history beyond 24 hours. Refreshed the README screenshot and the How it works infographic.
+
 ## [0.6.0] - 2026-12-06
 
 ### Added

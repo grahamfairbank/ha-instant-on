@@ -198,9 +198,12 @@ The card uses a fixed dark "mission control" palette, whatever your Home Assista
 
 ### Top talkers history
 
-Instant On only reports each client's data for the last 24 hours, so **1 day** works straight away. For **7 days** and **30 days**
-the integration saves every client's 24-hour total once a day, keeps the last 30 days, and adds them up. History starts when you
-install 0.6.0: the header shows "3 of 7 days saved so far" until it fills. The saved totals (about 150 KB for 30 days) live in
+Instant On only reports each client's data for the last 24 hours, so **1 day** works straight away. It has no longer history, so
+the integration builds its own: it saves every client's 24-hour total once a day, keeps the last 30 days, and adds them up.
+
+**The 7- and 30-day views need that many days of running before they're complete.** Saving starts when you install 0.6.0, so on
+day 3 the 7-day view covers only 3 days (the header says "3 of 7 days saved so far"), and the 30-day view is complete after 30 days.
+History from before you installed it can't be recovered. The saved totals (about 150 KB for 30 days) live in
 `.storage/instant_on.talkers.<entry_id>` on your Home Assistant and are deleted if you remove the integration. If Home Assistant is
 off when a day's save is due, that day is saved when it starts again, so a long outage leaves a gap. The card remembers the view you
 picked in each browser.
@@ -419,6 +422,8 @@ integrations. This is why the account should be dedicated, view-only and used fo
 - Instant On gateways aren't supported yet. The integration hasn't been tested with a gateway site, so its WAN details don't appear.
 - New APs and switches are added automatically on the next poll (the integration reloads itself once). Devices you remove from Instant On
   stay in Home Assistant until you delete them: open the device and choose **Delete**.
+- Top talkers history only covers the time the integration has been running: Instant On reports just the last 24 hours, so the
+  7- and 30-day views fill in day by day after you install 0.6.0.
 - Alerts come from the site summary. The alert detail endpoint isn't used yet.
 - No automated tests yet: each release is checked against live sites by hand.
 
