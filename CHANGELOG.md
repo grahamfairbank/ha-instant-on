@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-06
+
+### Changed
+- **Top talkers says where long-term data comes from.** The 7- and 30-day views now always say the totals were saved by Home
+  Assistant, not Instant On, because Instant On only keeps 24 hours. Until enough days are saved the note reads, for example,
+  "Saved by Home Assistant, not Instant On: 3 of 7 days so far (since Dec 6)", so it's clear the view fills in one day at a time.
+
 ## [0.6.1] - 2026-12-06
 
 Documentation only; no change to how the integration works.

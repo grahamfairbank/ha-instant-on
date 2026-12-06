@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml/badge.svg)](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.6.1-blue)
+![Version](https://img.shields.io/badge/version-0.6.2-blue)
 
 [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=grahamfairbank&repository=ha-instant-on&category=integration)
 
@@ -168,7 +168,7 @@ restart. Your settings and entities are kept.
 ### Which version am I running?
 
 - **HACS** shows the installed version on the integration's HACS page.
-- The card prints its version in the browser console (`INSTANT-ON-CARD 0.6.1`). If that's older than the version you installed, refresh the
+- The card prints its version in the browser console (`INSTANT-ON-CARD 0.6.2`). If that's older than the version you installed, refresh the
   browser as above.
 
 Settings, entities and history are kept across updates. Nothing is reset unless the changelog says so.
@@ -202,7 +202,7 @@ Instant On only reports each client's data for the last 24 hours, so **1 day** w
 the integration builds its own: it saves every client's 24-hour total once a day, keeps the last 30 days, and adds them up.
 
 **The 7- and 30-day views need that many days of running before they're complete.** Saving starts when you install 0.6.0, so on
-day 3 the 7-day view covers only 3 days (the header says "3 of 7 days saved so far"), and the 30-day view is complete after 30 days.
+day 3 the 7-day view covers only 3 days (the card says "Saved by Home Assistant, not Instant On: 3 of 7 days so far"), and the 30-day view is complete after 30 days.
 History from before you installed it can't be recovered. The saved totals (about 150 KB for 30 days) live in
 `.storage/instant_on.talkers.<entry_id>` on your Home Assistant and are deleted if you remove the integration. If Home Assistant is
 off when a day's save is due, that day is saved when it starts again, so a long outage leaves a gap. The card remembers the view you

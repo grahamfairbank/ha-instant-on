@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.6.1";
+const VERSION = "0.6.2";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -571,10 +571,16 @@ class InstantOnCard extends HTMLElement {
     const max = Math.max(...t.map((c) => c.down + c.up), 1);
     const want = Number(mode);
     let note = "";
-    if (!live && want > 1 && period.days < want) {
-      note = period.days
-        ? `${period.days} of ${want} days saved so far: the integration saves each day's totals as it goes.`
-        : "No days saved yet: the first day's totals are saved shortly after the integration starts.";
+    if (!live && want > 1) {
+      // Instant On only reports 24 hours, so longer views are history this integration saved itself. Say so every time.
+      const since = period.since ? new Date(period.since * 1000).toLocaleDateString([], { month: "short", day: "numeric" }) : "";
+      if (!period.days) {
+        note = "Collecting: Instant On only keeps 24 hours, so Home Assistant saves a total each day. The first day is saved shortly after the integration starts.";
+      } else if (period.days < want) {
+        note = `Saved by Home Assistant, not Instant On: ${period.days} of ${want} days so far${since ? ` (since ${since})` : ""}. Instant On only keeps 24 hours, so this fills in one day at a time.`;
+      } else {
+        note = `Saved by Home Assistant: the last ${want} daily totals. Instant On only keeps 24 hours.`;
+      }
     } else if (!live && want === 1) {
       note = "Data used in the last 24 hours, as reported by Instant On.";
     }

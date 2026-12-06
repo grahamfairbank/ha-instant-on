@@ -204,7 +204,7 @@ Instant On reports each client's data in `dataTraffic.downstreamDataTransferredI
   since the last save (the first save happens on the first poll), plus the names, type, AP or switch port to show it with. It keeps
   the last 30 saves and drops names no saved day refers to. Writes go through `Store.async_delay_save`, once a day.
 - **Views:** the `instant_on/overview` payload has `top_history` per site: `"1"` from live data, and `"7"` / `"30"` summed over the
-  last 7 or 30 saves, each with `days` (how many saves exist) so the card can say "3 of 7 days saved so far". Names come from live data
+  last 7 or 30 saves, each with `days` (how many saves exist) so the card can say "3 of 7 days so far" and that the data was saved by Home Assistant, not Instant On. Names come from live data
   when the client is still known, so name lookups that finish later improve old rows too.
 - **Removal:** `async_remove_entry` deletes the history and speed test files.
 
