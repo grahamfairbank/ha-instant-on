@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-06
+
+### Fixed
+- **The card no longer redraws itself every 30 seconds.** Each refresh rebuilt the whole card, which restarted the moving
+  dots on the network map and could change the Top talkers height. Now a refresh only updates the sections whose numbers
+  changed. The map's dots keep a fixed speed per link, and Top talkers can grow with new data but never shrinks during a visit.
+
 ## [0.7.1] - 2026-12-06
 
 ### Fixed

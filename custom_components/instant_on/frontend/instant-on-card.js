@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.7.1";
+const VERSION = "0.7.2";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -179,6 +179,13 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 @container (max-width:700px){.crow{grid-template-columns:22px minmax(0,1fr) 92px}.crow .c3,.crow .c4{display:none}}
 `;
 
+// Each link's flow speed, varied but fixed per device so a refresh doesn't redraw the map and restart the animation.
+function flowSecs(id) {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return (1.2 + (h % 120) / 100).toFixed(2);
+}
+
 class InstantOnCard extends HTMLElement {
   static getStubConfig() { return {}; }
   static getConfigElement() { return null; }
@@ -268,26 +275,41 @@ class InstantOnCard extends HTMLElement {
     }
     const parts = { header: () => this._header(s), internet: () => this._internet(), kpis: () => this._kpis(s), map: () => this._map(s), aps: null, switches: null, talkers: () => this._talkers(s), clients: () => this._clients(s) };
     const secs = this._config.sections;
-    let html = "";
+    const chunks = [];
     for (let i = 0; i < secs.length; i++) {
       const k = secs[i];
       // Put APs and switches side by side when both are shown next to each other.
       if ((k === "aps" && secs[i + 1] === "switches") || (k === "switches" && secs[i + 1] === "aps")) {
-        html += `<div class="cols">${this._aps(s)}${this._switches(s)}</div>`;
+        chunks.push(["devices", `<div class="cols">${this._aps(s)}${this._switches(s)}</div>`]);
         i++;
-      } else if (k === "aps") html += this._aps(s);
-      else if (k === "switches") html += this._switches(s);
-      else if (parts[k]) html += parts[k]();
+      } else if (k === "aps") chunks.push([k, this._aps(s)]);
+      else if (k === "switches") chunks.push([k, this._switches(s)]);
+      else if (parts[k]) chunks.push([k, parts[k]()]);
     }
-    root.innerHTML = html;
-    // Animate rings from empty on first paint.
-    requestAnimationFrame(() => root.querySelectorAll(".arc[data-off]").forEach((a) => a.setAttribute("stroke-dashoffset", a.dataset.off)));
-    const btn = root.querySelector("#speedbtn");
+    // The card refreshes every 30 seconds. Replace only the sections whose content changed, so the rest of the
+    // card (and the page around it) stays still: no flicker, and hover and scroll position are kept.
+    const boxes = [...root.children];
+    const same = boxes.length === chunks.length && boxes.every((el, i) => el.dataset.sec === chunks[i][0]);
+    if (!same) {
+      root.innerHTML = chunks.map(([k, h]) => `<div data-sec="${k}" style="display:contents">${h}</div>`).join("");
+      this._bind(root);
+    } else {
+      chunks.forEach(([k, h], i) => {
+        if ((this._secHtml || {})[k] === h) return;
+        boxes[i].innerHTML = h;
+        this._bind(boxes[i]);
+      });
+    }
+    this._secHtml = Object.fromEntries(chunks);
+  }
+
+  _bind(el) {
+    const btn = el.querySelector("#speedbtn");
     if (btn) btn.addEventListener("click", () => this._runSpeedtest());
-    root.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { this._cfilter = b.dataset.cf; this._cshowall = false; this._render(); }));
-    this._bindTalkers(root);
-    this._holdTalkers(root.querySelector("[data-talkers]"));
-    const more = root.querySelector("[data-cshow]");
+    el.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { this._cfilter = b.dataset.cf; this._cshowall = false; this._render(); }));
+    this._bindTalkers(el);
+    this._holdTalkers(el.querySelector("[data-talkers]"));
+    const more = el.querySelector("[data-cshow]");
     if (more) more.addEventListener("click", () => { this._cshowall = !this._cshowall; this._render(); });
   }
 
@@ -309,13 +331,13 @@ class InstantOnCard extends HTMLElement {
   }
 
   // Size Top talkers to its tallest period (more rows, a longer note) so switching periods never grows or shrinks
-  // the panel and moves everything below it. Full redraws (new data) measure every period again; a switch reuses it.
+  // the panel and moves everything below it. New data measures every period again; a switch reuses the height.
   _holdTalkers(panel, measure = true) {
     if (!panel || !this._site) return;
     const w = panel.offsetWidth;
     if (measure || w !== this._talkW) {
-      this._talkW = w;
-      this._talkH = 0;
+      // Start over only when the width changed; a data refresh may grow the panel but never shrinks it.
+      if (w !== this._talkW) { this._talkW = w; this._talkH = 0; }
       const keep = this._tmode;
       const probe = document.createElement("div");
       probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${w}px`;
@@ -519,7 +541,7 @@ class InstantOnCard extends HTMLElement {
       const path = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
       const parent = byId[parentId];
       const port = parent && (parent.ports || []).find((p) => p.peer === d.name);
-      links += `<path class="link ${d.online ? "" : "down"}" d="${path}"/>${d.online ? `<path class="flow" d="${path}" style="animation-duration:${(1.2 + Math.random() * 1.2).toFixed(2)}s"/>` : ""}`;
+      links += `<path class="link ${d.online ? "" : "down"}" d="${path}"/>${d.online ? `<path class="flow" d="${path}" style="animation-duration:${flowSecs(d.id)}s"/>` : ""}`;
       if (port) links += `<text class="lt mono" x="${x2 - 6}" y="${y2 - 6}" text-anchor="end">${port.n ? `p${port.n} · ` : ""}${speed(port.speed)}</text>`;
     }
     const node = (id, kind, name, sub, online = true, clients = null) => {
