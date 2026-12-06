@@ -10,6 +10,7 @@ from homeassistant.helpers import entity_registry as er
 import voluptuous as vol
 
 from .const import DOMAIN
+from .history import daily_flows, top_rows
 from .overview import build_site
 
 
@@ -28,7 +29,14 @@ def ws_overview(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
             continue
         coordinator = entry.runtime_data
         for site_id, sd in (coordinator.data or {}).items():
-            site = build_site(sd.site, sd.clients, sd.inventory, coordinator.namer.label if coordinator.namer else None)
+            label = coordinator.namer.label if coordinator.namer else None
+            site = build_site(sd.site, sd.clients, sd.inventory, label)
+            # Top talkers by data used: last 24 h straight from Instant On, 7 and 30 days from saved daily totals.
+            today = daily_flows(sd.clients, label)
+            site["top_history"] = {"1": {"days": 1, "rows": top_rows(today)}}
+            if coordinator.history:
+                for days in (7, 30):
+                    site["top_history"][str(days)] = coordinator.history.period(site_id, days, today)
             # Entity ids the card can pull history for.
             site["entities"] = {
                 key: ent_reg.async_get_entity_id("sensor", DOMAIN, f"{site_id}_{key}")

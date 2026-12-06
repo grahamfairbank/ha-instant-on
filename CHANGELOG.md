@@ -5,6 +5,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+### Added
+- **Top talkers by data used.** A switch in the Top talkers header picks **Now** (live throughput, as before) or the data each
+  client used over **1 day**, **7 days** or **30 days**. Instant On only reports the last 24 hours, so the integration saves every
+  client's daily total and keeps 30 days (about 150 KB). The 7- and 30-day views fill in from the day you install this version.
+- Removing the integration also deletes its saved history and last speed test.
+
 ## [0.5.2] - 2026-12-02
 
 ### Fixed

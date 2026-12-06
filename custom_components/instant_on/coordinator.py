@@ -44,6 +44,7 @@ class InstantOnCoordinator(TimestampDataUpdateCoordinator[dict[str, SiteData]]):
         self.site_device_ids: dict[str, str] = {}  # site id -> device registry id
         self.internet = None  # InternetCoordinator when internet health is on
         self.namer = None  # ClientNamer when client name lookup is on
+        self.history = None  # TalkerHistory: daily data totals for the Top talkers history views
         self._warned_missing: set[str] = set()
         self._known_devices: set[str] | None = None  # sites and devices that have entities
 
@@ -76,6 +77,10 @@ class InstantOnCoordinator(TimestampDataUpdateCoordinator[dict[str, SiteData]]):
             self._check_new_devices(result)
             if self.namer:
                 self.namer.schedule([c for sd in result.values() for c in sd.clients.values()])
+            if self.history:
+                label = self.namer.label if self.namer else None
+                for site_id, sd in result.items():
+                    self.history.record(site_id, sd.clients, label)
             return result
         except InstantOnAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err

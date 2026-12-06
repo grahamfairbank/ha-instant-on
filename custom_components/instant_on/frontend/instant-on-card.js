@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.5.2";
+const VERSION = "0.6.0";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -23,6 +23,15 @@ const fmtRate = (bps) => {
   return [bps.toFixed(0), "b/s"];
 };
 const rate = (bps) => fmtRate(bps).join(" ");
+const bytes = (b) => {
+  b = Number(b) || 0;
+  if (b >= 1e12) return `${(b / 1e12).toFixed(2)} TB`;
+  if (b >= 1e9) return `${(b / 1e9).toFixed(b >= 1e11 ? 0 : 1)} GB`;
+  if (b >= 1e6) return `${(b / 1e6).toFixed(0)} MB`;
+  if (b >= 1e3) return `${(b / 1e3).toFixed(0)} kB`;
+  return `${b} B`;
+};
+const TALK_MODES = [["now", "Now"], ["1", "1 day"], ["7", "7 days"], ["30", "30 days"]];
 const fmtUptime = (s) => {
   if (s == null) return "–";
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600);
@@ -152,6 +161,11 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .cfilters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .cfilters button{font:inherit;font-size:11px;color:var(--dim);background:#0a111e;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
 .cfilters button.on{color:var(--cyan);border-color:#3ee0ff66;background:#3ee0ff12}
+.tmodes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#0a111e}
+.tmodes button{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:0;padding:4px 10px;cursor:pointer}
+.tmodes button+button{border-left:1px solid var(--line)}
+.tmodes button.on{color:var(--cyan);background:#3ee0ff12}
+.tnote{font-size:11px;color:var(--dim);margin:-4px 0 6px}
 .crow{display:grid;grid-template-columns:22px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) 110px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
 .crow:first-of-type{border-top:0} .crow.off{opacity:.45}
 .crow .ic{color:var(--violet);display:flex} .crow .ic.wired{color:var(--cyan)}
@@ -268,6 +282,11 @@ class InstantOnCard extends HTMLElement {
     const btn = root.querySelector("#speedbtn");
     if (btn) btn.addEventListener("click", () => this._runSpeedtest());
     root.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { this._cfilter = b.dataset.cf; this._cshowall = false; this._render(); }));
+    root.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => {
+      this._tmode = b.dataset.tm;
+      try { localStorage.setItem("instant-on-talkers", this._tmode); } catch (e) { /* private window */ }
+      this._render();
+    }));
     const more = root.querySelector("[data-cshow]");
     if (more) more.addEventListener("click", () => { this._cshowall = !this._cshowall; this._render(); });
   }
@@ -540,14 +559,36 @@ class InstantOnCard extends HTMLElement {
   }
 
   _talkers(s) {
-    const t = (s.top_clients || []).filter((c) => c.down + c.up > 0);
-    if (!t.length) return "";
+    if (this._tmode === undefined) {
+      try { this._tmode = localStorage.getItem("instant-on-talkers") || "now"; } catch (e) { this._tmode = "now"; }
+    }
+    const hist = s.top_history || {};
+    const mode = this._tmode !== "now" && hist[this._tmode] ? this._tmode : "now";
+    const live = mode === "now";
+    const period = live ? null : hist[mode];
+    const t = (live ? s.top_clients || [] : period.rows || []).filter((c) => c.down + c.up > 0);
+    if (live && !t.length && !Object.keys(hist).length) return "";
     const max = Math.max(...t.map((c) => c.down + c.up), 1);
-    return `<div class="panel"><h3>Top talkers <span>right now</span></h3>
+    const want = Number(mode);
+    let note = "";
+    if (!live && want > 1 && period.days < want) {
+      note = period.days
+        ? `${period.days} of ${want} days saved so far: the integration saves each day's totals as it goes.`
+        : "No days saved yet: the first day's totals are saved shortly after the integration starts.";
+    } else if (!live && want === 1) {
+      note = "Data used in the last 24 hours, as reported by Instant On.";
+    }
+    const val = (n) => (live ? rate(n) : bytes(n));
+    const toggle = Object.keys(hist).length
+      ? `<span class="tmodes">${TALK_MODES.filter(([k]) => k === "now" || hist[k]).map(([k, l]) => `<button data-tm="${k}" class="${k === mode ? "on" : ""}">${l}</button>`).join("")}</span>`
+      : "<span>right now</span>";
+    return `<div class="panel"><h3><span>Top talkers</span>${toggle}</h3>
+      ${note ? `<div class="tnote">${note}</div>` : ""}
+      ${t.length ? "" : `<div class="tnote">Nothing to show yet.</div>`}
       ${t.map((c) => `<div class="talk"><span class="ic">${icon(c.kind || (c.type === "wireless" ? "client" : "switch"), 16)}</span>
         <div class="nm">${esc(c.name)}${c.others ? ` <span class="dim">+${c.others} on port</span>` : ""}<div class="small dim">${esc(c.via || "")}${c.port ? ` · port ${c.port}` : ""}${c.band ? ` · ${band(c.band)}` : ""}</div></div>
         <div><div class="bar" style="height:6px"><i style="width:${((c.down + c.up) / max) * 100}%;background:linear-gradient(90deg,var(--green),var(--cyan))"></i></div></div>
-        <div class="r mono small"><span style="color:var(--green)">↓ ${rate(c.down)}</span><br><span style="color:var(--violet)">↑ ${rate(c.up)}</span></div></div>`).join("")}</div>`;
+        <div class="r mono small"><span style="color:var(--green)">↓ ${val(c.down)}</span><br><span style="color:var(--violet)">↑ ${val(c.up)}</span></div></div>`).join("")}</div>`;
   }
 }
 

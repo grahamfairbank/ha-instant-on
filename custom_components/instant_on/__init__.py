@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from . import websocket
@@ -19,6 +20,7 @@ from .api import InstantOnClient
 from .const import CONF_ACTIVE_SCAN, CONF_INTERNET, CONF_NAME_LOOKUP, CONF_SHOW_PANEL, DOMAIN, PANEL_ICON, PANEL_TITLE, PANEL_URL_PATH
 from .coordinator import InstantOnCoordinator
 from .entity import site_device_info
+from .history import TalkerHistory
 from .internet import InternetCoordinator
 from .names import ClientNamer
 
@@ -80,6 +82,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: InstantOnConfigEntry) ->
         await namer.async_load()
         entry.async_on_unload(namer.async_cancel)
         coordinator.namer = namer
+    history = TalkerHistory(hass, entry.entry_id)
+    await history.async_load()
+    coordinator.history = history
     await coordinator.async_config_entry_first_refresh()
     # Register site devices first so APs and switches can link to them by id.
     dev_reg = dr.async_get(hass)
@@ -122,6 +127,12 @@ async def async_remove_config_entry_device(
     if entry.runtime_data.internet:
         current.add(f"internet_{entry.entry_id}")
     return not any(len(i) == 2 and i[0] == DOMAIN and i[1] in current for i in device.identifiers)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: InstantOnConfigEntry) -> None:
+    """Delete this entry's saved data (talker history, last speed test) when it's removed."""
+    for key in (f"{DOMAIN}.talkers.{entry.entry_id}", f"{DOMAIN}.speedtest.{entry.entry_id}"):
+        await Store(hass, 1, key).async_remove()
 
 
 async def _async_reload(hass: HomeAssistant, entry: InstantOnConfigEntry) -> None:
