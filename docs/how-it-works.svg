@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 712" font-family="Segoe UI, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 758" font-family="Segoe UI, system-ui, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b78d8"/></marker></defs>
-<rect width="1200" height="712" fill="#ffffff"/>
+<rect width="1200" height="758" fill="#ffffff"/>
 <text x="40" y="52" font-size="26" font-weight="700" fill="#1b2230">How ha-instant-on works</text>
 <text x="40" y="82" text-anchor="start" font-size="15" fill="#5d6676">A read-only Home Assistant integration that shows HPE Aruba Networking Instant On sites, devices and clients, using the portal's private cloud API.</text>
 <rect x="40" y="120" width="220" height="170" rx="10" fill="#f1ecfb" stroke="#7d5bc6" stroke-width="2"/>
@@ -10,7 +10,7 @@
 <text x="150" y="206" text-anchor="middle" font-size="13" fill="#1b2230">automations: presence for</text>
 <text x="150" y="224" text-anchor="middle" font-size="13" fill="#1b2230">every client, device online</text>
 <text x="150" y="242" text-anchor="middle" font-size="13" fill="#1b2230">status, site health</text>
-<rect x="320" y="100" width="560" height="382" rx="12" fill="#fafdfb" stroke="#2f9e55" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="320" y="100" width="560" height="408" rx="12" fill="#fafdfb" stroke="#2f9e55" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="334" y="122" text-anchor="start" font-size="14" font-weight="700" fill="#2f9e55">Home Assistant: custom_components/instant_on (hub + coordinator)</text>
 <rect x="338" y="132" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
 <text x="464" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">Coordinator</text>
@@ -18,7 +18,7 @@
 <text x="464" y="200" text-anchor="middle" font-size="13" fill="#1b2230">polls every 60 s (30 to 3600 s)</text>
 <rect x="610" y="132" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
 <text x="736" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">InstantOnClient (api.py)</text>
-<text x="736" y="182" text-anchor="middle" font-size="13" fill="#1b2230">sign-in with PKCE, token cache</text>
+<text x="736" y="182" text-anchor="middle" font-size="13" fill="#1b2230">PKCE sign-in, refresh tokens;</text>
 <text x="736" y="200" text-anchor="middle" font-size="13" fill="#1b2230">GET requests only</text>
 <rect x="338" y="226" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
 <text x="464" y="252" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">Entities</text>
@@ -36,9 +36,16 @@
 <text x="736" y="346" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">ClientNamer</text>
 <text x="736" y="370" text-anchor="middle" font-size="13" fill="#1b2230">names from Instant On, Home</text>
 <text x="736" y="388" text-anchor="middle" font-size="13" fill="#1b2230">Assistant, mDNS, DHCP, DNS, NetBIOS</text>
-<rect x="338" y="414" width="524" height="56" rx="10" fill="#fdf3e3" stroke="#e0a030" stroke-width="2"/>
-<text x="600" y="440" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2230">Data kept in Home Assistant</text>
-<text x="600" y="464" text-anchor="middle" font-size="13" fill="#1b2230">account, site IDs, options (config entry); name cache; recorder history</text>
+<rect x="338" y="414" width="252" height="82" rx="10" fill="#e9f6ec" stroke="#2f9e55" stroke-width="2"/>
+<text x="464" y="440" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2230">TalkerHistory (history.py)</text>
+<text x="464" y="464" text-anchor="middle" font-size="13" fill="#1b2230">saves each client's 24 h data total</text>
+<text x="464" y="482" text-anchor="middle" font-size="13" fill="#1b2230">once a day; keeps 30 days</text>
+<rect x="610" y="414" width="252" height="82" rx="10" fill="#fdf3e3" stroke="#e0a030" stroke-width="2"/>
+<text x="736" y="436" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2230">Data kept in Home Assistant</text>
+<text x="736" y="456" text-anchor="middle" font-size="12" fill="#1b2230">config entry and options; name cache;</text>
+<text x="736" y="472" text-anchor="middle" font-size="12" fill="#1b2230">last speed test; 30 days of daily</text>
+<text x="736" y="488" text-anchor="middle" font-size="12" fill="#1b2230">talker totals; recorder history</text>
+<path d="M590,455 L608,455" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <rect x="960" y="120" width="210" height="170" rx="10" fill="#e8f0fb" stroke="#3b78d8" stroke-width="2"/>
 <text x="1065" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#1b2230">HPE Instant On cloud</text>
 <text x="1065" y="170" text-anchor="middle" font-size="13" fill="#1b2230">portal.instant-on.hpe.com</text>
@@ -59,6 +66,7 @@
 <text x="910" y="160" text-anchor="middle" font-size="12" fill="#444">HTTPS</text>
 <path d="M880,385 L958,385" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M590,173 L608,173" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<g transform="translate(0,46)">
 <text x="40" y="516" text-anchor="start" font-size="18" font-weight="700" fill="#1b2230">The main flow</text>
 <rect x="40" y="530" width="211" height="130" rx="10" fill="#f7f8fa" stroke="#9aa3b2" stroke-width="1.5"/>
 <circle cx="62" cy="554" r="13" fill="#1b2230"/>
@@ -66,8 +74,8 @@
 <text x="82" y="559" text-anchor="start" font-size="14" font-weight="700" fill="#1b2230">Discover and sign in</text>
 <text x="52" y="586" text-anchor="start" font-size="12.5" fill="#1b2230">Reads settings.json, then signs</text>
 <text x="52" y="603" text-anchor="start" font-size="12.5" fill="#1b2230">in with the account (MFA off,</text>
-<text x="52" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">view-only) via PKCE. The bearer</text>
-<text x="52" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">token lasts about 30 minutes.</text>
+<text x="52" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">view-only) via PKCE. Tokens then</text>
+<text x="52" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">refresh without a new sign-in.</text>
 <path d="M252,595 L266,595" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <rect x="267" y="530" width="211" height="130" rx="10" fill="#f7f8fa" stroke="#9aa3b2" stroke-width="1.5"/>
 <circle cx="289" cy="554" r="13" fill="#1b2230"/>
@@ -84,8 +92,8 @@
 <text x="536" y="559" text-anchor="start" font-size="14" font-weight="700" fill="#1b2230">Build entities</text>
 <text x="506" y="586" text-anchor="start" font-size="12.5" fill="#1b2230">Site sensors, an online sensor</text>
 <text x="506" y="603" text-anchor="start" font-size="12.5" fill="#1b2230">per AP or switch, a device</text>
-<text x="506" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">tracker per client MAC. Entities</text>
-<text x="506" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">read the coordinator, not the API.</text>
+<text x="506" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">tracker per client MAC. New APs,</text>
+<text x="506" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">switches and clients are added.</text>
 <path d="M706,595 L720,595" stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <rect x="721" y="530" width="211" height="130" rx="10" fill="#f7f8fa" stroke="#9aa3b2" stroke-width="1.5"/>
 <circle cx="743" cy="554" r="13" fill="#1b2230"/>
@@ -99,11 +107,11 @@
 <rect x="948" y="530" width="211" height="130" rx="10" fill="#f7f8fa" stroke="#9aa3b2" stroke-width="1.5"/>
 <circle cx="970" cy="554" r="13" fill="#1b2230"/>
 <text x="970" y="559" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5</text>
-<text x="990" y="559" text-anchor="start" font-size="14" font-weight="700" fill="#1b2230">Show it</text>
-<text x="960" y="586" text-anchor="start" font-size="12.5" fill="#1b2230">The card asks for a snapshot</text>
-<text x="960" y="603" text-anchor="start" font-size="12.5" fill="#1b2230">every 30 s over the websocket,</text>
-<text x="960" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">plus recorded history. It</text>
-<text x="960" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">never calls the cloud.</text>
+<text x="990" y="559" text-anchor="start" font-size="14" font-weight="700" fill="#1b2230">Save and show</text>
+<text x="960" y="586" text-anchor="start" font-size="12.5" fill="#1b2230">Daily data totals are saved for</text>
+<text x="960" y="603" text-anchor="start" font-size="12.5" fill="#1b2230">Top talkers (1, 7, 30 days). The</text>
+<text x="960" y="620" text-anchor="start" font-size="12.5" fill="#1b2230">card reads a snapshot every 30 s</text>
+<text x="960" y="637" text-anchor="start" font-size="12.5" fill="#1b2230">and never calls the cloud.</text>
 <text x="40" y="684" text-anchor="start" font-size="13" fill="#444">Unofficial and unsupported: use a dedicated view-only account. Internet health runs from the Home Assistant host and does not depend on Instant On.</text>
 <rect x="40" y="694" width="14" height="14" rx="3" fill="#e8f0fb" stroke="#3b78d8"/>
 <text x="62" y="706" text-anchor="start" font-size="12" fill="#444">Outside this project</text>
@@ -113,5 +121,6 @@
 <text x="362" y="706" text-anchor="start" font-size="12" fill="#444">Data kept</text>
 <rect x="440" y="694" width="14" height="14" rx="3" fill="#f1ecfb" stroke="#7d5bc6"/>
 <text x="462" y="706" text-anchor="start" font-size="12" fill="#444">What you see</text>
-<text x="1160" y="706" text-anchor="end" font-size="11" fill="#888">docs/how-it-works.svg · 2026-11-02</text>
+<text x="1160" y="706" text-anchor="end" font-size="11" fill="#888">docs/how-it-works.svg · 2026-12-06</text>
+</g>
 </svg>
