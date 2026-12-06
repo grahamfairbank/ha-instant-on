@@ -5,9 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-06
+
+Documentation only; no change to how the integration works.
+
 ### Changed
-- README: made it clearer that the 7- and 30-day Top talkers views need 7 or 30 days of running to be complete, because Instant On
-  has no history beyond 24 hours. Refreshed the README screenshot and the How it works infographic.
+- README: says plainly that the 7- and 30-day Top talkers views need 7 or 30 days of running to be complete, because Instant On has
+  no history beyond 24 hours, and adds this to Limitations.
+- README screenshot now shows the Top talkers Now / 1 day / 7 days / 30 days switch; the card preview sample data includes history.
+- The How it works infographic shows refresh tokens, new devices being added automatically and the daily Top talkers history.
 
 ## [0.6.0] - 2026-12-06
 
