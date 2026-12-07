@@ -45,12 +45,16 @@ def is_online(item: dict) -> bool:
     return item.get("status") == "up"
 
 
+# Hypervisors' virtual NIC prefixes: VMware, Hyper-V, Xen, VirtualBox, Parallels, QEMU/KVM.
+VIRTUAL_OUIS = frozenset({"00:0c:29", "00:50:56", "00:05:69", "00:1c:14", "00:15:5d", "00:16:3e", "08:00:27", "00:1c:42", "52:54:00"})
+
+
 def flow_rank(client: dict, lab: dict | None) -> tuple[int, int, int]:
     """How well a client represents the switch port it shares with others (lower is better): the device Home Assistant
-    knows, then one with a real name, then a physical MAC over a virtual one (VMs, containers, bridges use locally
-    administered addresses)."""
+    knows, then one with a real name, then a physical MAC over a virtual one (VMs, containers and bridges use locally
+    administered addresses or their hypervisor's prefix)."""
     lab = lab or {}
     mac = client_mac(client) or ""
     named = lab.get("source") not in ("random_mac", "vendor", "mac") if lab.get("source") else bool(client_name(client))
-    virtual = bool(mac) and bool(int(mac[:2], 16) & 0x02)
+    virtual = bool(mac) and (bool(int(mac[:2], 16) & 0x02) or mac[:8] in VIRTUAL_OUIS)
     return (0 if lab.get("in_ha") else 1, 0 if named else 1, 1 if virtual else 0)

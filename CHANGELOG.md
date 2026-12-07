@@ -14,7 +14,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Two other deprecation warnings at startup: site devices are registered without unpacking a `DeviceInfo`, and client trackers
   describe their own device (the client's MAC, as before) instead of leaving it to Home Assistant.
 - **Top talkers names a shared switch port after its real device.** Wired clients behind one port are one row, and the row took the
-  name of whichever client Instant On listed first, often a virtual address (a VM, container or bridge). It now prefers the device
+  name of whichever client Instant On listed first, often a virtual address (a VM, container or bridge, including VMware, Hyper-V and other hypervisor MACs). It now prefers the device
   Home Assistant knows, then one with a real name, then a physical MAC; the others still show as "+N on port".
 
 ## [0.8.0] - 2026-12-06
