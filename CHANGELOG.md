@@ -3,6 +3,17 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.1] - 2026-12-07
+
+### Fixed
+- **Slow Home Assistant restarts and stalls with 0.8.0.** Matching clients to Home Assistant devices read a device property that
+  Home Assistant 2026.11 and later deprecated, and each read made Home Assistant inspect the call stack. With a few hundred devices,
+  every rebuild of the match list froze Home Assistant for about a third of a second on a fast PC (longer on a Raspberry Pi), and
+  during startup it was rebuilt for almost every client tracker: about 35 seconds of frozen startup in testing, with "Updating state
+  … took 3 seconds" warnings and stage 2 startup timeouts. A rebuild now takes under a millisecond and startup is back to 0.7.2's speed.
+- Two other deprecation warnings at startup: site devices are registered without unpacking a `DeviceInfo`, and client trackers
+  describe their own device (the client's MAC, as before) instead of leaving it to Home Assistant.
+
 ## [0.8.0] - 2026-12-06
 
 ### Added

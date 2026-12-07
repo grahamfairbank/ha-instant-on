@@ -95,7 +95,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: InstantOnConfigEntry) ->
     # Register site devices first so APs and switches can link to them by id.
     dev_reg = dr.async_get(hass)
     for site_id, site_data in coordinator.data.items():
-        device = dev_reg.async_get_or_create(config_entry_id=entry.entry_id, **site_device_info(site_data))
+        device = dev_reg.async_get_or_create(config_entry_id=entry.entry_id, **_as_kwargs(site_device_info(site_data)))
         coordinator.site_device_ids[site_id] = device.id
     if entry.options.get(CONF_INTERNET, True):
         internet = InternetCoordinator(hass, entry)
@@ -133,6 +133,11 @@ async def async_remove_config_entry_device(
     if entry.runtime_data.internet:
         current.add(f"internet_{entry.entry_id}")
     return not any(len(i) == 2 and i[0] == DOMAIN and i[1] in current for i in device.identifiers)
+
+
+def _as_kwargs(info) -> dict:
+    """A DeviceInfo as keyword arguments: a dataclass with as_dict() on Home Assistant 2026.11+, a dict before."""
+    return info.as_dict() if hasattr(info, "as_dict") else dict(info)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: InstantOnConfigEntry) -> None:

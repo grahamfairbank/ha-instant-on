@@ -24,6 +24,20 @@ _LOGGER = logging.getLogger(__name__)
 EVENT_NEW_CLIENT = f"{DOMAIN}_new_client"
 
 
+def device_entry_ids(dev: dr.DeviceEntry) -> set[str]:
+    """The config entries behind a device. Home Assistant 2026.11+ gives each device one (`config_entry_id`); reading
+    the old `config_entries` there costs a stack inspection per read, which adds up to seconds across a registry."""
+    if (eid := getattr(dev, "config_entry_id", None)) is not None:
+        return {eid}
+    return set(getattr(dev, "config_entries", ()))
+
+
+def owned_only_by_us(hass: HomeAssistant, dev: dr.DeviceEntry) -> bool:
+    """True when every integration behind this device is Instant On (its own trackers, APs, switches)."""
+    entries = [hass.config_entries.async_get_entry(eid) for eid in device_entry_ids(dev)]
+    return all(e is None or e.domain == DOMAIN for e in entries)
+
+
 class HaDevices:
     """MAC -> Home Assistant device index, rebuilt only when the device or area registry changes."""
 
@@ -50,13 +64,12 @@ class HaDevices:
 
     def _ours(self, dev: dr.DeviceEntry) -> bool:
         """True when every integration behind this device is Instant On (its own trackers, APs, switches)."""
-        entries = [self.hass.config_entries.async_get_entry(eid) for eid in dev.config_entries]
-        return all(e is None or e.domain == DOMAIN for e in entries)
+        return owned_only_by_us(self.hass, dev)
 
     def _build(self) -> dict[str, dict[str, Any]]:
         areas = ar.async_get(self.hass)
         out: dict[str, dict[str, Any]] = {}
-        for dev in dr.async_get(self.hass).devices.values():
+        for dev in dr.async_get(self.hass).devices:  # iterating yields entries (mapping use is deprecated and slow)
             if dev.disabled_by or self._ours(dev):
                 continue
             macs = [dr.format_mac(v) for k, v in dev.connections if k == dr.CONNECTION_NETWORK_MAC]

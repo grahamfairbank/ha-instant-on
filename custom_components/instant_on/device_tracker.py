@@ -5,6 +5,8 @@ from typing import Any
 
 from homeassistant.components.device_tracker import ScannerEntity
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import InstantOnConfigEntry
@@ -51,6 +53,18 @@ class ClientTracker(InstantOnEntity, ScannerEntity):
         self._mac = mac
         self._attr_unique_id = f"client_{mac}"
         self._last: dict[str, Any] = self._client or {}
+
+    async def async_prepare_to_add_to_hass(self) -> None:
+        """Describe the tracked device ourselves, as Home Assistant 2026.11+ asks, exactly as it used to for us: the
+        client's MAC as a connection, named after its hostname (or MAC) only when no device has that MAC yet."""
+        if hasattr(ScannerEntity, "_async_set_default_device_info") and self.platform.config_entry is not None:
+            connections = {(dr.CONNECTION_NETWORK_MAC, self._mac)}
+            existing = dr.async_get(self.hass).async_get_devices(
+                connections=connections, config_entry_id=self.platform.config_entry.entry_id
+            ) if hasattr(dr.DeviceRegistry, "async_get_devices") else None
+            self._attr_device_info = (DeviceInfo(connections=connections) if existing
+                                      else DeviceInfo(connections=connections, name=self.hostname or self._mac))
+        await super().async_prepare_to_add_to_hass()
 
     @property
     def _client(self) -> dict[str, Any] | None:
