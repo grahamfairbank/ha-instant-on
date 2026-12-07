@@ -16,7 +16,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN, client_mac, is_wireless
+from .const import DOMAIN, client_mac, flow_rank, is_wireless
 
 KEEP_DAYS = 90
 SNAPSHOT_EVERY = 86400 - 600  # once a day; a little slack so the save time doesn't drift with the poll interval
@@ -49,15 +49,21 @@ def daily_flows(clients: dict[str, dict], label: Callable | None = None) -> dict
         name = lab.get("name") or c.get("name") or c.get("hostName") or client_mac(c)
         down = _bytes(c, "downstreamDataTransferredInBytes")
         up = _bytes(c, "upstreamDataTransferredInBytes")
+        rank = flow_rank(c, lab)
         if key in out:
             row = out[key]
-            row["names"].append(name)
+            if rank < row["_rank"]:  # name the port after its best-known client, not whichever the API listed first
+                row["names"].insert(0, name)
+                row.update(_rank=rank, kind=lab.get("kind"), vendor=lab.get("vendor"))
+            else:
+                row["names"].append(name)
             # Same port, same figures; keep the largest in case one client's report is older.
             row["down"], row["up"] = max(row["down"], down), max(row["up"], up)
             continue
         port = (c.get("connectedToPorts") or [{}])[0]
         wireless = is_wireless(c)
         out[key] = {
+            "_rank": rank,
             "names": [name],
             "kind": lab.get("kind"),
             "vendor": lab.get("vendor"),

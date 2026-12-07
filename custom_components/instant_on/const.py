@@ -43,3 +43,14 @@ def is_wireless(client: dict) -> bool:
 def is_online(item: dict) -> bool:
     """clientSummary also lists recently-seen clients with status "down"."""
     return item.get("status") == "up"
+
+
+def flow_rank(client: dict, lab: dict | None) -> tuple[int, int, int]:
+    """How well a client represents the switch port it shares with others (lower is better): the device Home Assistant
+    knows, then one with a real name, then a physical MAC over a virtual one (VMs, containers, bridges use locally
+    administered addresses)."""
+    lab = lab or {}
+    mac = client_mac(client) or ""
+    named = lab.get("source") not in ("random_mac", "vendor", "mac") if lab.get("source") else bool(client_name(client))
+    virtual = bool(mac) and bool(int(mac[:2], 16) & 0x02)
+    return (0 if lab.get("in_ha") else 1, 0 if named else 1, 1 if virtual else 0)

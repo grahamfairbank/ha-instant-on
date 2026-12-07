@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .const import client_mac, client_name, is_online, is_wireless
+from .const import client_mac, client_name, flow_rank, is_online, is_wireless
 
 TOP_CLIENTS = 8
 
@@ -84,13 +84,21 @@ def talkers(clients: dict[str, dict], label=None) -> list[dict[str, Any]]:
         port = (c.get("connectedToPorts") or [{}])[0]
         wireless = is_wireless(c)
         key = client_mac(c) if wireless or not port.get("deviceId") else (port.get("deviceId"), port.get("portNumber"))
+        lab = label(c) if label else {}
+        rank = flow_rank(c, lab)
         if key in out:
-            out[key]["names"].append(_name(c, label))
+            row = out[key]
+            if rank < row["_rank"]:  # name the port after its best-known client, not whichever the API listed first
+                row["names"].insert(0, _name(c, label))
+                row.update(_rank=rank, vendor=lab.get("vendor"), kind=lab.get("kind"))
+            else:
+                row["names"].append(_name(c, label))
             continue
         out[key] = {
+            "_rank": rank,
             "names": [_name(c, label)],
-            "vendor": (label(c) if label else {}).get("vendor"),
-            "kind": (label(c) if label else {}).get("kind"),
+            "vendor": lab.get("vendor"),
+            "kind": lab.get("kind"),
             "type": "wireless" if wireless else "wired",
             "via": c.get("deviceName"),
             "port": None if wireless else port.get("portNumber"),
