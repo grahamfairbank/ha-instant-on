@@ -3,6 +3,13 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.4] - 2026-12-12
+
+### Added
+- **Tap the network map to see who's connected:** tapping a client bubble (or a switch with devices under it, or a count in the
+  phone outline) scrolls down to **Clients**, filtered to that AP or switch's online clients, so the list matches the bubble.
+  A **✕ clear** button next to **Connected to** removes the device filter.
+
 ## [0.8.3] - 2026-12-12
 
 ### Fixed

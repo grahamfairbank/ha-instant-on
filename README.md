@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml/badge.svg)](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.8.3-blue)
+![Version](https://img.shields.io/badge/version-0.8.4-blue)
 
 [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=grahamfairbank&repository=ha-instant-on&category=integration)
 
@@ -173,7 +173,7 @@ restart. Your settings and entities are kept.
 ### Which version am I running?
 
 - **HACS** shows the installed version on the integration's HACS page.
-- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.3`). If that's older than the version you installed, refresh the
+- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.4`). If that's older than the version you installed, refresh the
   browser as above.
 
 Settings, entities and history are kept across updates. Nothing is reset unless the changelog says so.
@@ -193,7 +193,7 @@ type: custom:instant-on-card
 | `internet` | Internet health: status, latency, jitter, packet loss, DNS, uptime (24 h / 7 d), speed test results with a **Run now** button, 24 h latency chart and a 7-day hourly status strip. See [Internet health](#internet-health). |
 | `header` | Site name, last update, overall status (offline devices or alerts) |
 | `kpis` | Site health ring, clients ring (wireless/wired, by band), throughput with 24 h history, PoE budget per switch |
-| `map` | Live network map, from the gateway through switches to APs, with link speeds and client counts. On phones (cards narrower than about 700 px) it's an indented outline instead, each device under the switch port it's plugged into. |
+| `map` | Live network map, from the gateway through switches to APs, with link speeds and client counts. On phones (cards narrower than about 700 px) it's an indented outline instead, each device under the switch port it's plugged into. Tap a client bubble, or a switch with devices under it, to jump to **Clients** filtered to that device. |
 | `aps` | Each AP's radios: band, channel, width, airtime utilization, clients, transmit power |
 | `switches` | Port grids: link speed, uplinks, PoE (⚡). Hover a port for its peer, power and throughput. |
 | `clients` | Every client with its best name (and where the name came from), vendor, device type, AP or switch port, and IP. Filters: online, wireless, wired, named by lookup, recently seen, not in Home Assistant, and **Connected to** (one AP or switch). |

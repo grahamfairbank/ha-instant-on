@@ -303,6 +303,9 @@ IDs for history) and `updated` (time of the last successful poll).
   an animated dash. Leaf devices get a client bubble; parent devices show their client count in the subtitle, so nothing overlaps a link.
   When the card is narrower than 700 px (phones), the SVG is hidden and the same tree is drawn as an indented outline (`.mtree`), with
   the switch port and link speed above each device, so nothing scrolls sideways.
+- Map client bubbles, parent switches and the outline's count pills carry `data-via` (the device name). Tapping one sets the
+  Clients **Connected to** filter to that device and the chip to Online (so the list matches the bubble), scrolls the Clients panel
+  into view and flashes it; a **✕ clear** button removes the device filter.
 - Uplinks come from Instant On's nested `uplinkSummary` (`fill_uplinks` in `inventory.py` copies it into the flat `uplinkDeviceDeviceId` /
   `uplinkDeviceName` fields older responses used); the port number comes from the parent switch port that lists the device as its neighbor.
 - The layout responds to the card's own width (container queries), not the window's: four KPI tiles, then two, then one.
