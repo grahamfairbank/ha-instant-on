@@ -316,7 +316,20 @@ class InstantOnCard extends HTMLElement {
     this._bindTalkers(el);
     this._holdTalkers(el.querySelector("[data-talkers]"));
     const more = el.querySelector("[data-cshow]");
-    if (more) more.addEventListener("click", () => { this._cshowall = !this._cshowall; this._render(); });
+    if (more) more.addEventListener("click", () => { this._cshowall = !this._cshowall; this._cliReset = true; this._render(); });
+    this._holdClients(el.querySelector("[data-clients]"));
+  }
+
+  // Changing the client filter must not resize the panel (everything below would jump). It keeps the tallest height
+  // seen at this width; it starts over when the width changes or "Show all" / "Show fewer" is pressed.
+  _holdClients(panel) {
+    if (!panel) return;
+    const w = panel.offsetWidth;
+    if (w !== this._cliW || this._cliReset) { this._cliW = w; this._cliH = 0; this._cliReset = false; }
+    panel.style.minHeight = "";
+    panel.style.boxSizing = "border-box";  // so min-height matches the measured height, padding included
+    this._cliH = Math.max(this._cliH || 0, panel.offsetHeight);
+    panel.style.minHeight = `${this._cliH}px`;
   }
 
   _bindTalkers(root) {
@@ -620,7 +633,7 @@ class InstantOnCard extends HTMLElement {
     const rows = all.filter((c) => chip(c) && inVia(c));
     const limit = this._cshowall ? rows.length : 15;
     const srcName = { instant_on: "", home_assistant: "HA", mdns: "mDNS", dhcp: "DHCP", dns: "DNS", netbios: "NetBIOS", vendor: "vendor", random_mac: "private", mac: "MAC" };
-    return `<div class="panel"><h3><span>Clients</span><span class="mono">${all.filter((c) => c.online).length} online · ${all.length} known</span></h3>
+    return `<div class="panel" data-clients="1"><h3><span>Clients</span><span class="mono">${all.filter((c) => c.online).length} online · ${all.length} known</span></h3>
       <div class="cfilters">${Object.keys(filters).map((k) => `<button data-cf="${k}" class="${k === f ? "on" : ""}">${labels[k]} <span class="mono">${all.filter((c) => filters[k](c) && inVia(c)).length}</span></button>`).join("")}</div>
       ${vias.length > 1 ? `<label class="cvia">Connected to <select data-cvia="1"><option value="">All devices (${all.filter(chip).length})</option>${vias.map((v) => `<option value="${esc(v)}" ${v === via ? "selected" : ""}>${esc(v)} (${all.filter((c) => chip(c) && c.via === v).length})</option>`).join("")}</select></label>` : ""}
       ${rows.slice(0, limit).map((c) => {
