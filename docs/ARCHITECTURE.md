@@ -147,8 +147,11 @@ Every 30 s, in parallel:
 **Status:** `down` when both TCP targets and HTTPS fail; `degraded` at 10% or more loss, over 80 ms latency, or HTTPS failing; otherwise `healthy`.
 `outage_since` is set at the first `down` sample.
 
-**Speed test** (`async_run_speedtest`): a `bytes=0` request for latency, then 4 parallel downloads of `__down?bytes=` (25 MB total), then 4 parallel
-uploads to `__up` (8 MB total), on Home Assistant's shared session. A lock stops overlapping runs, and a 5-minute cooldown applies to scheduled
+**Speed test** (`async_run_speedtest`): runs in an executor thread with its own event loop and aiohttp session (`_run_speedtest`), so it
+neither slows Home Assistant's loop nor is slowed by it. Latency is the best of two `bytes=0` requests on an open connection. Then 8 streams
+repeat `__down?bytes=25000000` (Cloudflare refuses more than 50 MB per request) for 8 s or 250 MB, and 8 streams post 25 MB bodies to `__up`
+for 6 s or 100 MB; the first second of each phase is ramp-up and isn't counted. A stream that is refused or rate-limited (HTTP 429) just
+stops; the test fails only if no data moved. A lock stops overlapping runs, and a 5-minute cooldown applies to scheduled
 runs (the button bypasses it). It runs every N hours (`async_track_time_interval`), or never when N = 0, plus once 2 minutes after setup
 unless the last saved result is younger than N hours. The last result is saved in `.storage/instant_on.speedtest.<entry_id>`, so restarts
 and reloads don't cost an extra test. The result is marked `capped` when the faster direction reaches 85% or more of the host's link speed.

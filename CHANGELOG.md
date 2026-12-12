@@ -3,6 +3,20 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.2] - 2026-12-12
+
+### Fixed
+- **Speed tests read far below the real speed on fast connections.** The test downloaded only 25 MB (and uploaded 8 MB) in total,
+  which on a gigabit line is a fraction of a second, so it mostly measured connection setup and TCP ramp-up; it also ran on Home
+  Assistant's main loop. It now runs 8 streams each way for a fixed time (download 8 s or 250 MB, upload 6 s or 100 MB, whichever
+  is first), leaves the first second out, and runs in its own thread. On a 1 Gb/s line, results went from about 60–400 Mb/s to
+  about 930 Mb/s. A test now uses up to about 350 MB on a gigabit line, less on slower ones.
+- The speed test no longer counts a refused or rate-limited request as a slow result.
+
+### Added
+- **Connected to** filter in the card's client list: show only the clients on one access point or switch. The other filters'
+  counts follow it, and the panel keeps its height when you change filters.
+
 ## [0.8.1] - 2026-12-07
 
 ### Fixed

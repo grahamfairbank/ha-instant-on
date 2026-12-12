@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml/badge.svg)](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.8.1-blue)
+![Version](https://img.shields.io/badge/version-0.8.2-blue)
 
 [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=grahamfairbank&repository=ha-instant-on&category=integration)
 
@@ -116,7 +116,7 @@ Open **Configure** on the integration card to change:
 | Scan the local network to find wired clients' IP addresses | Off | Helps name wired devices. See [Client names](#client-names). |
 | Keep each client's network link in the same room as its device | On | See [Home Assistant devices](#home-assistant-devices). |
 | Tell me when a device Home Assistant doesn't know joins the network | On | A notification the first time an unknown device connects. See [Home Assistant devices](#home-assistant-devices). |
-| Run a speed test every (hours) | 6 | 0 turns scheduled tests off (you can still press **Run speed test**). Each test uses about 33 MB. |
+| Run a speed test every (hours) | 6 | 0 turns scheduled tests off (you can still press **Run speed test**). Each test uses up to about 350 MB on a gigabit line, less on slower ones. |
 
 ### Enable the trackers you care about
 
@@ -173,7 +173,7 @@ restart. Your settings and entities are kept.
 ### Which version am I running?
 
 - **HACS** shows the installed version on the integration's HACS page.
-- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.1`). If that's older than the version you installed, refresh the
+- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.2`). If that's older than the version you installed, refresh the
   browser as above.
 
 Settings, entities and history are kept across updates. Nothing is reset unless the changelog says so.
@@ -196,7 +196,7 @@ type: custom:instant-on-card
 | `map` | Live network map, from the gateway through switches to APs, with link speeds and client counts. Swipe sideways on phones. |
 | `aps` | Each AP's radios: band, channel, width, airtime utilization, clients, transmit power |
 | `switches` | Port grids: link speed, uplinks, PoE (⚡). Hover a port for its peer, power and throughput. |
-| `clients` | Every client with its best name (and where the name came from), vendor, device type, AP or switch port, and IP. Filters: online, wireless, wired, named by lookup, recently seen. |
+| `clients` | Every client with its best name (and where the name came from), vendor, device type, AP or switch port, and IP. Filters: online, wireless, wired, named by lookup, recently seen, not in Home Assistant, and **Connected to** (one AP or switch). |
 | `talkers` | The busiest clients. A switch in the header picks **Now** (live throughput) or data used over **1 day**, **7 days**, **30 days** or **90 days**. Clients behind the same switch port are grouped, because the API reports port traffic for each of them. See [Top talkers history](#top-talkers-history). |
 
 The card uses a fixed dark "mission control" palette, whatever your Home Assistant theme. History sparklines fill in as Home Assistant records the sensors.
@@ -224,7 +224,7 @@ The integration checks the internet from the Home Assistant host every 30 second
 | HTTPS response | A fresh HTTPS request to `www.google.com/generate_204` (DNS + TCP + TLS) |
 | Status | **Healthy**, **Degraded** (latency over 80 ms, 10% or more loss, or HTTPS failing) or **Down** (nothing reachable) |
 | Public IP, Cloudflare location | `1.1.1.1/cdn-cgi/trace`, every 10 minutes |
-| Speed test | Cloudflare (`speed.cloudflare.com`): 4 parallel downloads (25 MB in total), then 4 parallel uploads (8 MB). Each test uses about 33 MB, so the default 6-hour schedule uses about 4 GB a month. The first test runs 2 minutes after setup, then on the schedule in Options; restarts don't trigger an extra test while the last result is recent. **On a metered or capped connection, set the schedule to 0** and use the **Run speed test** button instead. |
+| Speed test | Cloudflare (`speed.cloudflare.com`): 8 parallel downloads, then 8 parallel uploads, each for a fixed time so fast lines get past TCP ramp-up; the first second isn't counted. Downloads stop after 8 s or 250 MB, uploads after 6 s or 100 MB, whichever comes first. A test uses up to about 350 MB on a gigabit line (about 1.4 GB a day at the default 6-hour schedule) and less on slower lines, roughly 100 MB at 100 Mb/s. It runs in its own thread so it doesn't slow Home Assistant down. The first test runs 2 minutes after setup, then on the schedule in Options; restarts don't trigger an extra test while the last result is recent. **On a metered or capped connection, set the schedule to 0** and use the **Run speed test** button instead. |
 
 ### Speed tests and the Home Assistant host's network port
 
@@ -455,7 +455,7 @@ logger:
 **Can it block clients, toggle SSIDs or power-cycle PoE ports?** Not yet. The integration is read-only by design, and a view-only account
 can't make changes anyway. Write support would need the portal's change requests mapped out first. Contributions are welcome.
 
-**How much traffic does it generate?** Each Instant On poll makes `1 + 2 × number of sites` small HTTPS requests. Internet health adds a few small connections every 30 s, and each speed test uses about 33 MB (about 130 MB a day at the default 6-hour schedule). The access token lasts about 30 minutes and
+**How much traffic does it generate?** Each Instant On poll makes `1 + 2 × number of sites` small HTTPS requests. Internet health adds a few small connections every 30 s, and each speed test uses up to about 350 MB on a gigabit line, less on slower ones (see [Internet health](#internet-health)). The access token lasts about 30 minutes and
 is renewed with one request; a full sign-in (3 requests) happens only at startup or if renewal fails.
 
 **Where are my credentials stored?** In Home Assistant's config entry storage (`/config/.storage/core.config_entries`), unencrypted, like most
