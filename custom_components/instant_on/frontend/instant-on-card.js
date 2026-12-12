@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.8.3";
+const VERSION = "0.8.4";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -177,6 +177,15 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .cvia{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;color:var(--dim)}
 .cvia select{font:inherit;font-size:12px;color:var(--cyan);background:#0a111e;border:1px solid var(--line);border-radius:8px;padding:4px 8px;max-width:100%;cursor:pointer}
 .cvia select:focus{outline:none;border-color:#3ee0ff66}
+.cvia .cx{font:inherit;font-size:11px;color:var(--cyan);background:#3ee0ff12;border:1px solid #3ee0ff66;border-radius:999px;padding:3px 9px;cursor:pointer}
+/* Map bubbles and parent switches open Clients filtered to that device. */
+[data-via]{cursor:pointer;outline:none}
+.map .cl[data-via]:hover circle,.map .cl[data-via]:focus-visible circle{stroke:var(--cyan);fill:#3ee0ff22;filter:drop-shadow(0 0 6px #3ee0ff)}
+.map .cl[data-via]:hover text,.map .cl[data-via]:focus-visible text{fill:#fff}
+.map .node[data-via]:hover rect,.map .node[data-via]:focus-visible rect{stroke:#3ee0ff88}
+.mtree .cn[data-via]:hover,.mtree .cn[data-via]:focus-visible{border-color:var(--cyan);color:#fff;background:#3ee0ff22;box-shadow:0 0 10px #3ee0ff}
+.panel.flash{animation:cflash 1.6s ease-out}
+@keyframes cflash{0%,45%{border-color:var(--cyan);box-shadow:0 0 0 1px #3ee0ff66,0 0 24px #3ee0ff55}}
 .tmodes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#0a111e}
 .tmodes button{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:0;padding:4px 10px;cursor:pointer}
 .tmodes button+button{border-left:1px solid var(--line)}
@@ -326,11 +335,29 @@ class InstantOnCard extends HTMLElement {
     el.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { this._cfilter = b.dataset.cf; this._cshowall = false; this._render(); }));
     const via = el.querySelector("[data-cvia]");
     if (via) via.addEventListener("change", () => { this._cvia = via.value; this._cshowall = false; this._render(); });
+    const clr = el.querySelector("[data-cvx]");
+    if (clr) clr.addEventListener("click", () => { this._cvia = ""; this._cshowall = false; this._render(); });
+    el.querySelectorAll("[data-via]").forEach((t) => {
+      t.addEventListener("click", () => this._showClientsOf(t.dataset.via));
+      t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this._showClientsOf(t.dataset.via); } });
+    });
     this._bindTalkers(el);
     this._holdTalkers(el.querySelector("[data-talkers]"));
     const more = el.querySelector("[data-cshow]");
     if (more) more.addEventListener("click", () => { this._cshowall = !this._cshowall; this._cliReset = true; this._render(); });
     this._holdClients(el.querySelector("[data-clients]"));
+  }
+
+  // A map bubble (or a switch with devices under it) was tapped: show Clients filtered to that device, online ones,
+  // so the list matches the bubble's count, then scroll there and flash the panel.
+  _showClientsOf(name) {
+    this._cvia = name; this._cfilter = "online"; this._cshowall = false; this._cliReset = true;
+    this._render();
+    const panel = this.shadowRoot.querySelector("[data-clients]");
+    if (!panel) return;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.classList.remove("flash"); void panel.offsetWidth; panel.classList.add("flash");
+    panel.addEventListener("animationend", () => panel.classList.remove("flash"), { once: true });
   }
 
   // Changing the client filter must not resize the panel (everything below would jump). It keeps the tallest height
@@ -580,13 +607,15 @@ class InstantOnCard extends HTMLElement {
       const p = pos[id], x = px(p), y = py(p), parent = (kids[id] || []).length > 0;
       // Parents show their client count in the subtitle so nothing sits on the links.
       if (clients && parent) sub += ` · ${clients} clients`;
-      let n = `<g class="node ${kind === "accessPoint" ? "ap" : kind === "gateway" ? "gw" : ""} ${online ? "" : "off"}" transform="translate(${x},${y})">
+      const via = clients && kind !== "gateway" ? ` data-via="${esc(name || "")}" tabindex="0" role="button"` : "";
+      const tip = clients ? `<title>Show the ${clients} clients on ${esc(name || "")}</title>` : "";
+      let n = `<g class="node ${kind === "accessPoint" ? "ap" : kind === "gateway" ? "gw" : ""} ${online ? "" : "off"}" transform="translate(${x},${y})"${parent ? via : ""}>${parent ? tip : ""}
         <rect width="${NODE_W}" height="${NODE_H}" rx="11"/><g class="ic" transform="translate(11,12)">${icon(kind, 22)}</g>
         <text x="42" y="20">${esc((name || "").length > 22 ? name.slice(0, 21) + "…" : name || "")}</text><text class="sub mono" x="42" y="35">${esc(sub)}</text>
         <circle cx="${NODE_W - 12}" cy="12" r="3.5" fill="${online ? "var(--green)" : "var(--red)"}" style="filter:drop-shadow(0 0 4px ${online ? "#3dffa2" : "#ff5c7a"})"/></g>`;
       if (clients && !parent) {
         const cx = x + NODE_W + 34, cy = y + NODE_H / 2, r = Math.min(20, 11 + Math.sqrt(clients) * 1.6);
-        n += `<path class="link" d="M${x + NODE_W},${cy} L${cx - r},${cy}" style="stroke-dasharray:2 3"/><g class="cl"><circle cx="${cx}" cy="${cy}" r="${r}"/>
+        n += `<path class="link" d="M${x + NODE_W},${cy} L${cx - r},${cy}" style="stroke-dasharray:2 3"/><g class="cl"${via}>${tip}<circle cx="${cx}" cy="${cy}" r="${r}"/>
           <text x="${cx}" y="${cy + 4}" text-anchor="middle" class="mono">${clients}</text></g>`;
       }
       return n;
@@ -600,7 +629,7 @@ class InstantOnCard extends HTMLElement {
     // Phones: the same tree as an indented outline, each device under its parent with the switch port it's on.
     const tnode = (kind, name, sub, online, clients) => `<div class="tn ${kind === "accessPoint" ? "ap" : kind === "gateway" ? "gw" : ""} ${online ? "" : "off"}">
         <span class="ic">${icon(kind, 20)}</span><div class="tx"><b>${esc(name || "")}</b><span class="mono">${esc(sub)}</span></div>
-        ${clients ? `<span class="cn mono">${clients}</span>` : ""}<span class="dt" style="background:${online ? "var(--green)" : "var(--red)"};box-shadow:0 0 6px ${online ? "#3dffa2" : "#ff5c7a"}"></span></div>`;
+        ${clients ? `<span class="cn mono"${kind !== "gateway" ? ` data-via="${esc(name || "")}" tabindex="0" role="button" title="Show the ${clients} clients on ${esc(name || "")}"` : ""}>${clients}</span>` : ""}<span class="dt" style="background:${online ? "var(--green)" : "var(--red)"};box-shadow:0 0 6px ${online ? "#3dffa2" : "#ff5c7a"}"></span></div>`;
     const tsub = (d) => {
       const chans = (d.radios || []).filter((r) => r.channel != null).map((r) => `ch ${r.channel}`);
       return d.type === "accessPoint" && chans.length ? chans.join(" · ") : `${d.model || ""}${d.ports ? ` · ${d.ports.filter((p) => p.up).length}/${d.ports.length} up` : ""}`;
@@ -667,7 +696,7 @@ class InstantOnCard extends HTMLElement {
     const srcName = { instant_on: "", home_assistant: "HA", mdns: "mDNS", dhcp: "DHCP", dns: "DNS", netbios: "NetBIOS", vendor: "vendor", random_mac: "private", mac: "MAC" };
     return `<div class="panel" data-clients="1"><h3><span>Clients</span><span class="mono">${all.filter((c) => c.online).length} online · ${all.length} known</span></h3>
       <div class="cfilters">${Object.keys(filters).map((k) => `<button data-cf="${k}" class="${k === f ? "on" : ""}">${labels[k]} <span class="mono">${all.filter((c) => filters[k](c) && inVia(c)).length}</span></button>`).join("")}</div>
-      ${vias.length > 1 ? `<label class="cvia">Connected to <select data-cvia="1"><option value="">All devices (${all.filter(chip).length})</option>${vias.map((v) => `<option value="${esc(v)}" ${v === via ? "selected" : ""}>${esc(v)} (${all.filter((c) => chip(c) && c.via === v).length})</option>`).join("")}</select></label>` : ""}
+      ${vias.length > 1 ? `<div class="cvia"><span>Connected to</span><select data-cvia="1" aria-label="Connected to"><option value="">All devices (${all.filter(chip).length})</option>${vias.map((v) => `<option value="${esc(v)}" ${v === via ? "selected" : ""}>${esc(v)} (${all.filter((c) => chip(c) && c.via === v).length})</option>`).join("")}</select>${via ? `<button class="cx" data-cvx="1">✕ clear</button>` : ""}</div>` : ""}
       ${rows.slice(0, limit).map((c) => {
         const tip = [c.mac, c.vendor, ...Object.entries(c.hostnames || {}).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join(" · ");
         const src = srcName[c.source] || "";
