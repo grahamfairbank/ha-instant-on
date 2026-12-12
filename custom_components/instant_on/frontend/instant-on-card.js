@@ -115,6 +115,19 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .map .lt{fill:var(--dim);font-size:10px}
 .map .cl circle{fill:#9b7bff22;stroke:#9b7bff88}
 .map .cl text{fill:var(--violet);font-size:11px;font-weight:700}
+/* Phones: the map becomes an outline tree (no sideways scrolling). */
+.mtree{display:none}
+.mtree .tn{display:flex;align-items:center;gap:10px;background:#0d1626;border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin:6px 0}
+.mtree .tn.off{border-color:var(--red)}
+.mtree .tn .ic{color:var(--cyan);display:grid;place-items:center} .mtree .tn.ap .ic{color:var(--violet)} .mtree .tn.gw .ic{color:var(--amber)}
+.mtree .tn .tx{flex:1;min-width:0} .mtree .tn .tx b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtree .tn .tx span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtree .tn .cn{min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;border:1px solid #9b7bff88;background:#9b7bff22;color:var(--violet);font-size:11px;font-weight:700;display:grid;place-items:center}
+.mtree .tn .dt{width:7px;height:7px;border-radius:50%;flex:none}
+.mtree .kids{margin-left:12px;padding-left:12px;border-left:2px dashed #3ee0ff55}
+.mtree .kids.down{border-left-color:#ff5c7a88}
+.mtree .pt{font-size:10px;color:var(--cyan);margin:8px 0 -2px}
+@container (max-width:700px){.mapwrap{display:none}.mtree{display:block}}
 @keyframes flow{to{stroke-dashoffset:-36}}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ap{display:grid;gap:9px;padding:10px 0;border-top:1px solid var(--line)} .ap:first-of-type{border-top:0;padding-top:0}
@@ -584,8 +597,27 @@ class InstantOnCard extends HTMLElement {
       const sub = d.type === "accessPoint" && chans.length ? chans.join(" · ") : `${d.model || ""}${d.partial && d.uplink_port ? ` · port ${d.uplink_port}` : ""}${d.ports ? ` · ${d.ports.filter((p) => p.up).length}/${d.ports.length} up` : ""}`;
       nodes += node(d.id, d.type, d.name, sub, d.online, d.clients);
     }
+    // Phones: the same tree as an indented outline, each device under its parent with the switch port it's on.
+    const tnode = (kind, name, sub, online, clients) => `<div class="tn ${kind === "accessPoint" ? "ap" : kind === "gateway" ? "gw" : ""} ${online ? "" : "off"}">
+        <span class="ic">${icon(kind, 20)}</span><div class="tx"><b>${esc(name || "")}</b><span class="mono">${esc(sub)}</span></div>
+        ${clients ? `<span class="cn mono">${clients}</span>` : ""}<span class="dt" style="background:${online ? "var(--green)" : "var(--red)"};box-shadow:0 0 6px ${online ? "#3dffa2" : "#ff5c7a"}"></span></div>`;
+    const tsub = (d) => {
+      const chans = (d.radios || []).filter((r) => r.channel != null).map((r) => `ch ${r.channel}`);
+      return d.type === "accessPoint" && chans.length ? chans.join(" · ") : `${d.model || ""}${d.ports ? ` · ${d.ports.filter((p) => p.up).length}/${d.ports.length} up` : ""}`;
+    };
+    const tkids = (id, parent) => {
+      const ch = kids[id] || [];
+      if (!ch.length) return "";
+      return `<div class="kids">${ch.map((d) => {
+        const port = parent && (parent.ports || []).find((p) => p.peer === d.name);
+        const n = port ? port.n : d.uplink_port;
+        const label = n || port ? `port ${n ?? "?"}${port && port.speed ? ` · ${speed(port.speed)}` : ""}` : "";
+        return `${label ? `<div class="pt mono">${label}</div>` : ""}${tnode(d.type, d.name, tsub(d), d.online, d.clients)}${tkids(d.id, d)}`;
+      }).join("")}</div>`;
+    };
+    const tree = `<div class="mtree">${tnode("gateway", s.gateway || "Gateway", "internet uplink", true, 0)}${tkids(GW, null)}</div>`;
     return `<div class="panel"><h3>Network map <span>${plural(devs.filter((d) => d.type === "switch").length, "switch", "switches")} · ${plural(devs.filter((d) => d.type === "accessPoint").length, "access point")}</span></h3>
-      <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${H}" style="max-height:${H * 1.15}px;min-width:${Math.round(W * 0.72)}px">${links}${nodes}</svg></div></div>`;
+      <div class="mapwrap"><svg class="map" viewBox="0 0 ${W} ${H}" style="max-height:${H * 1.15}px;min-width:${Math.round(W * 0.72)}px">${links}${nodes}</svg></div>${tree}</div>`;
   }
 
   _aps(s) {
