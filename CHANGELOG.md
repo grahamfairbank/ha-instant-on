@@ -3,6 +3,17 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.3] - 2026-12-12
+
+### Fixed
+- **The network map put every switch and access point directly under the gateway.** Instant On now reports a device's uplink in a
+  nested `uplinkSummary` instead of the fields the integration read, so no device had an uplink. The map now shows each device under
+  the switch and port it's really plugged into, and the gateway shows its real name (your router's) instead of "Gateway".
+
+### Added
+- **Network map on phones:** when the card is narrower than about 700 px, the map is an indented outline (each device under its
+  parent, with the switch port and link speed) instead of a wide diagram you have to scroll sideways. Wider screens keep the full map.
+
 ## [0.8.2] - 2026-12-12
 
 ### Fixed

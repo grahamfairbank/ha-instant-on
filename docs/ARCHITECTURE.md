@@ -301,7 +301,10 @@ IDs for history) and `updated` (time of the last successful poll).
   are next to each other, they share a row.
 - The **network map** is a tidy-tree layout in SVG: leaves take consecutive rows, and parents center on their children. Links are Bézier curves with
   an animated dash. Leaf devices get a client bubble; parent devices show their client count in the subtitle, so nothing overlaps a link.
-  On narrow screens, the map scrolls sideways instead of shrinking.
+  When the card is narrower than 700 px (phones), the SVG is hidden and the same tree is drawn as an indented outline (`.mtree`), with
+  the switch port and link speed above each device, so nothing scrolls sideways.
+- Uplinks come from Instant On's nested `uplinkSummary` (`fill_uplinks` in `inventory.py` copies it into the flat `uplinkDeviceDeviceId` /
+  `uplinkDeviceName` fields older responses used); the port number comes from the parent switch port that lists the device as its neighbor.
 - The layout responds to the card's own width (container queries), not the window's: four KPI tiles, then two, then one.
 - The palette is fixed (the "mission control" look) and doesn't follow the Home Assistant theme.
 
