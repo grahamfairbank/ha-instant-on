@@ -34,9 +34,16 @@ SAMPLES = 5
 CONNECT_TIMEOUT = 2.0
 TRACE_EVERY = 600
 SPEEDTEST_COOLDOWN = 300
-SPEED_DOWN_BYTES = 25_000_000
-SPEED_UP_BYTES = 8_000_000
-SPEED_STREAMS = 4
+# Speed test: parallel streams for a fixed time, not a fixed (small) download, so fast lines get past TCP ramp-up.
+# The first second is ramp-up and isn't counted. Each direction stops at its time or data limit, whichever is first.
+SPEED_URL = "https://speed.cloudflare.com"
+SPEED_STREAMS = 8
+SPEED_WARMUP = 1.0
+SPEED_DOWN_SECONDS, SPEED_DOWN_MAX = 8.0, 250_000_000
+SPEED_UP_SECONDS, SPEED_UP_MAX = 6.0, 100_000_000
+SPEED_DOWN_REQUEST = 25_000_000  # per request, the largest Cloudflare's own test uses (it refuses over 50 MB); streams repeat until the phase ends
+SPEED_UP_REQUEST = 25_000_000
+SPEED_UP_CHUNK = 256 * 1024
 # A sample is degraded above this latency or loss, and down when every target fails.
 DEGRADED_MS = 80.0
 DEGRADED_LOSS = 10.0
@@ -263,34 +270,9 @@ class InternetCoordinator(TimestampDataUpdateCoordinator[dict[str, Any]]):
         return True
 
     async def _speedtest(self) -> dict[str, Any]:
-        """Cloudflare speed test: idle latency, then parallel downloads, then parallel uploads."""
-        timeout = aiohttp.ClientTimeout(total=60)
-        base = "https://speed.cloudflare.com"
-        start = time.perf_counter()
-        async with self.session.get(f"{base}/__down?bytes=0", timeout=timeout) as resp:
-            await resp.read()
-        latency = round((time.perf_counter() - start) * 1000, 1)
-
-        async def down() -> int:
-            total = 0
-            async with self.session.get(f"{base}/__down?bytes={SPEED_DOWN_BYTES // SPEED_STREAMS}", timeout=timeout) as resp:
-                async for chunk in resp.content.iter_chunked(65536):
-                    total += len(chunk)
-            return total
-
-        async def up() -> int:
-            data = os.urandom(SPEED_UP_BYTES // SPEED_STREAMS)
-            async with self.session.post(f"{base}/__up", data=data, timeout=timeout) as resp:
-                await resp.read()
-            return len(data)
-
-        start = time.perf_counter()
-        received = sum(await asyncio.gather(*(down() for _ in range(SPEED_STREAMS))))
-        down_bps = received * 8 / (time.perf_counter() - start)
-        start = time.perf_counter()
-        sent = sum(await asyncio.gather(*(up() for _ in range(SPEED_STREAMS))))
-        up_bps = sent * 8 / (time.perf_counter() - start)
-
+        """Cloudflare speed test, run in a worker thread with its own event loop and connections so it neither slows
+        Home Assistant down nor is slowed down by it."""
+        down_bps, up_bps, latency = await self.hass.async_add_executor_job(_run_speedtest)
         link_mbps = (self.link or {}).get("speed")
         capped = bool(link_mbps and max(down_bps, up_bps) >= LINK_CAP_RATIO * link_mbps * 1e6)
         return {
@@ -301,3 +283,78 @@ class InternetCoordinator(TimestampDataUpdateCoordinator[dict[str, Any]]):
             "capped": capped,
             "link_mbps": link_mbps,
         }
+
+
+def _run_speedtest() -> tuple[float, float, float]:
+    """Blocking: (download bit/s, upload bit/s, latency ms). Runs in an executor thread."""
+    return asyncio.run(_speedtest_async())
+
+
+async def _phase(worker, counter: list[int], stop: asyncio.Event, seconds: float, max_bytes: int) -> float:
+    """Run SPEED_STREAMS workers until `seconds` pass or `max_bytes` move; return bit/s after the warm-up."""
+    tasks = [asyncio.create_task(worker()) for _ in range(SPEED_STREAMS)]
+    t0 = time.perf_counter()
+    mark: tuple[float, int] | None = None
+    try:
+        while True:
+            await asyncio.sleep(0.05)
+            now = time.perf_counter()
+            if mark is None and now - t0 >= SPEED_WARMUP:
+                mark = (now, counter[0])
+            if now - t0 >= seconds or counter[0] >= max_bytes:
+                break
+            if all(t.done() for t in tasks):  # every stream ended early (refused, rate-limited or failed)
+                if not counter[0]:
+                    raise next((t.exception() for t in tasks if t.exception()), RuntimeError("speed test moved no data"))
+                break
+    finally:
+        stop.set()
+        for t in tasks:
+            t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+    end, total = time.perf_counter(), counter[0]
+    if mark and end - mark[0] >= 0.5:
+        return (total - mark[1]) * 8 / (end - mark[0])
+    return total * 8 / (end - t0)  # a very fast line hit the data limit during warm-up: count everything
+
+
+async def _speedtest_async() -> tuple[float, float, float]:
+    timeout = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=15)
+    async with aiohttp.ClientSession(timeout=timeout, connector=aiohttp.TCPConnector(limit=0)) as session:
+        # Latency: best of two small requests on an open connection (no DNS, TCP or TLS setup in the figure).
+        times = []
+        for _ in range(3):
+            start = time.perf_counter()
+            async with session.get(f"{SPEED_URL}/__down?bytes=0") as resp:
+                await resp.read()
+            times.append((time.perf_counter() - start) * 1000)
+        latency = round(min(times[1:]), 1)
+
+        received, stop_down = [0], asyncio.Event()
+
+        async def down() -> None:
+            while not stop_down.is_set():
+                async with session.get(f"{SPEED_URL}/__down?bytes={SPEED_DOWN_REQUEST}") as resp:
+                    resp.raise_for_status()
+                    async for chunk in resp.content.iter_chunked(262144):
+                        received[0] += len(chunk)
+                        if stop_down.is_set():
+                            return
+
+        sent, stop_up, payload = [0], asyncio.Event(), os.urandom(SPEED_UP_CHUNK)
+
+        async def body():
+            for _ in range(SPEED_UP_REQUEST // SPEED_UP_CHUNK):
+                if stop_up.is_set():
+                    return
+                yield payload
+                sent[0] += len(payload)
+
+        async def up() -> None:
+            while not stop_up.is_set():
+                async with session.post(f"{SPEED_URL}/__up", data=body()) as resp:
+                    await resp.read()
+
+        down_bps = await _phase(down, received, stop_down, SPEED_DOWN_SECONDS, SPEED_DOWN_MAX)
+        up_bps = await _phase(up, sent, stop_up, SPEED_UP_SECONDS, SPEED_UP_MAX)
+        return down_bps, up_bps, latency

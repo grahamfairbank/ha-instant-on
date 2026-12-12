@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.8.1";
+const VERSION = "0.8.2";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -161,6 +161,9 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .cfilters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .cfilters button{font:inherit;font-size:11px;color:var(--dim);background:#0a111e;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
 .cfilters button.on{color:var(--cyan);border-color:#3ee0ff66;background:#3ee0ff12}
+.cvia{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;color:var(--dim)}
+.cvia select{font:inherit;font-size:12px;color:var(--cyan);background:#0a111e;border:1px solid var(--line);border-radius:8px;padding:4px 8px;max-width:100%;cursor:pointer}
+.cvia select:focus{outline:none;border-color:#3ee0ff66}
 .tmodes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#0a111e}
 .tmodes button{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:0;padding:4px 10px;cursor:pointer}
 .tmodes button+button{border-left:1px solid var(--line)}
@@ -308,6 +311,8 @@ class InstantOnCard extends HTMLElement {
     const btn = el.querySelector("#speedbtn");
     if (btn) btn.addEventListener("click", () => this._runSpeedtest());
     el.querySelectorAll("[data-cf]").forEach((b) => b.addEventListener("click", () => { this._cfilter = b.dataset.cf; this._cshowall = false; this._render(); }));
+    const via = el.querySelector("[data-cvia]");
+    if (via) via.addEventListener("change", () => { this._cvia = via.value; this._cshowall = false; this._render(); });
     this._bindTalkers(el);
     this._holdTalkers(el.querySelector("[data-talkers]"));
     const more = el.querySelector("[data-cshow]");
@@ -605,11 +610,19 @@ class InstantOnCard extends HTMLElement {
     // Online clients that match no Home Assistant device: anything on the network you haven't set up.
     if (all.some((c) => c.in_ha !== undefined && c.in_ha !== null)) filters.notinha = (c) => c.online && !c.in_ha;
     const labels = { online: "Online", wireless: "Wireless", wired: "Wired", lookedup: "Named by lookup", offline: "Recently seen", all: "All", notinha: "Not in HA" };
-    const rows = all.filter(filters[f] || filters.online);
+    // "Connected to": each AP and switch that has clients, APs first, with how many match the chosen chip filter.
+    const order = Object.fromEntries((s.devices || []).map((d, i) => [d.name, [d.type === "accessPoint" ? 0 : 1, i]]));
+    const vias = [...new Set(all.map((c) => c.via).filter(Boolean))]
+      .sort((a, b) => ((order[a] || [2, 0])[0] - (order[b] || [2, 0])[0]) || ((order[a] || [2, 0])[1] - (order[b] || [2, 0])[1]) || a.localeCompare(b));
+    const via = vias.includes(this._cvia) ? this._cvia : "";
+    const inVia = (c) => !via || c.via === via;
+    const chip = filters[f] || filters.online;
+    const rows = all.filter((c) => chip(c) && inVia(c));
     const limit = this._cshowall ? rows.length : 15;
     const srcName = { instant_on: "", home_assistant: "HA", mdns: "mDNS", dhcp: "DHCP", dns: "DNS", netbios: "NetBIOS", vendor: "vendor", random_mac: "private", mac: "MAC" };
     return `<div class="panel"><h3><span>Clients</span><span class="mono">${all.filter((c) => c.online).length} online · ${all.length} known</span></h3>
-      <div class="cfilters">${Object.keys(filters).map((k) => `<button data-cf="${k}" class="${k === f ? "on" : ""}">${labels[k]} <span class="mono">${all.filter(filters[k]).length}</span></button>`).join("")}</div>
+      <div class="cfilters">${Object.keys(filters).map((k) => `<button data-cf="${k}" class="${k === f ? "on" : ""}">${labels[k]} <span class="mono">${all.filter((c) => filters[k](c) && inVia(c)).length}</span></button>`).join("")}</div>
+      ${vias.length > 1 ? `<label class="cvia">Connected to <select data-cvia="1"><option value="">All devices (${all.filter(chip).length})</option>${vias.map((v) => `<option value="${esc(v)}" ${v === via ? "selected" : ""}>${esc(v)} (${all.filter((c) => chip(c) && c.via === v).length})</option>`).join("")}</select></label>` : ""}
       ${rows.slice(0, limit).map((c) => {
         const tip = [c.mac, c.vendor, ...Object.entries(c.hostnames || {}).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join(" · ");
         const src = srcName[c.source] || "";
