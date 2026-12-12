@@ -29,10 +29,33 @@ def _device_type(model: str | None) -> str:
     return "unknown"
 
 
+def fill_uplinks(elements: list[dict[str, Any]]) -> None:
+    """Give every device the flat uplink fields the rest of the integration reads.
+
+    Instant On now reports a device's uplink as a nested `uplinkSummary` ({id, name, macAddress, ipAddress}) instead of
+    `uplinkDeviceDeviceId` / `uplinkDeviceName`. Without this, every device looked as if it hung off the gateway. The
+    port number comes from the parent switch's port that lists this device as its neighbor.
+    """
+    by_id = {d.get("id"): d for d in elements}
+    for dev in elements:
+        summary = dev.get("uplinkSummary") or {}
+        if not dev.get("uplinkDeviceDeviceId") and summary.get("id"):
+            dev["uplinkDeviceDeviceId"] = summary["id"]
+        if not dev.get("uplinkDeviceName") and summary.get("name"):
+            dev["uplinkDeviceName"] = summary["name"]
+        parent = by_id.get(dev.get("uplinkDeviceDeviceId"))
+        if parent and not dev.get("uplinkPort"):
+            for port in parent.get("ethernetPorts") or []:
+                if port.get("directlyConnectedDeviceId") == dev.get("id"):
+                    dev["uplinkPort"] = port.get("faceplatePortNumber") or port.get("portNumber")
+                    break
+
+
 def complete_inventory(
     elements: list[dict[str, Any]], meta: dict[str, Any] | None, clients: list[dict[str, Any]]
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return (inventory with missing devices added, the devices that were added)."""
+    fill_uplinks(elements)
     known = {d.get("id") for d in elements}
     added: list[dict[str, Any]] = []
     for sd in site_devices(meta):
