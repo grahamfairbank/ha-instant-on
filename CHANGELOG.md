@@ -3,6 +3,18 @@
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.5] - 2026-12-13
+
+### Changed
+- **Top talkers names shared switch ports by the port, not one device.** A port with several devices behind it (an
+  unmanaged switch, a hypervisor such as ESXi) used to be shown under one device's name with "+4 on port", which was easy to
+  misread as that device's own traffic, and the "+4" was cut off on phones. It's now "Core Switch · port 26" with a
+  **HYPERVISOR** badge (any device with a virtual-machine MAC: VMware, QEMU/KVM, Hyper-V, Xen, VirtualBox, Parallels, Proxmox)
+  or **SWITCH OR HUB**, "N devices · port total", and the devices listed with their vendor: all of them up to 5, or behind a
+  **Show N devices** button. Instant On only measures the port, so its traffic can't be split per device.
+- 7-, 30- and 90-day views use daily totals saved before this version without vendors, so their shared ports show as
+  **SWITCH OR HUB** until new days are saved.
+
 ## [0.8.4] - 2026-12-12
 
 ### Added

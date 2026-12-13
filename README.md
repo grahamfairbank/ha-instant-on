@@ -2,7 +2,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml/badge.svg)](https://github.com/grahamfairbank/ha-instant-on/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.8.4-blue)
+![Version](https://img.shields.io/badge/version-0.8.5-blue)
 
 [![Open your Home Assistant instance and add this repository to HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=grahamfairbank&repository=ha-instant-on&category=integration)
 
@@ -173,7 +173,7 @@ restart. Your settings and entities are kept.
 ### Which version am I running?
 
 - **HACS** shows the installed version on the integration's HACS page.
-- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.4`). If that's older than the version you installed, refresh the
+- The card prints its version in the browser console (`INSTANT-ON-CARD 0.8.5`). If that's older than the version you installed, refresh the
   browser as above.
 
 Settings, entities and history are kept across updates. Nothing is reset unless the changelog says so.
@@ -197,7 +197,7 @@ type: custom:instant-on-card
 | `aps` | Each AP's radios: band, channel, width, airtime utilization, clients, transmit power |
 | `switches` | Port grids: link speed, uplinks, PoE (⚡). Hover a port for its peer, power and throughput. |
 | `clients` | Every client with its best name (and where the name came from), vendor, device type, AP or switch port, and IP. Filters: online, wireless, wired, named by lookup, recently seen, not in Home Assistant, and **Connected to** (one AP or switch). |
-| `talkers` | The busiest clients. A switch in the header picks **Now** (live throughput) or data used over **1 day**, **7 days**, **30 days** or **90 days**. Clients behind the same switch port are grouped, because the API reports port traffic for each of them. See [Top talkers history](#top-talkers-history). |
+| `talkers` | The busiest clients. A switch in the header picks **Now** (live throughput) or data used over **1 day**, **7 days**, **30 days** or **90 days**. A switch port with several devices behind it (an unmanaged switch, a hypervisor) is one row named after the port, such as "Core Switch · port 26", with a **HYPERVISOR** or **SWITCH OR HUB** badge and its devices listed under it (all of them up to 5, or behind a **Show N devices** button), because Instant On measures the port, not each device on it. See [Top talkers history](#top-talkers-history). |
 
 The card uses a fixed dark "mission control" palette, whatever your Home Assistant theme. History sparklines fill in as Home Assistant records the sensors.
 
@@ -434,7 +434,7 @@ actions:
 | Latency is a few ms higher than `ping` | Expected: the integration times TCP connections because Home Assistant usually can't send ICMP pings. |
 | A client shows as "Sonos · 12:34:56" instead of a room name | No better source answered yet. mDNS needs Home Assistant's zeroconf (on by default) and the device on the same network as Home Assistant. Names fill in over a few polls. |
 | An AP or switch shows **"limited data"** | Instant On's inventory left it out, so the integration added it from the site's device list. Name, model, online state, switch port and clients are shown; channel, airtime, uptime and firmware aren't available. The log says which device. |
-| A client in **Top talkers** says "+6 on port" | Several wired clients sit behind one switch port (for example behind an unmanaged switch or a Sonos system). The API reports the port's traffic for each of them, so the card shows them as one row. |
+| **Top talkers** shows a switch port, not a device, with **HYPERVISOR** or **SWITCH OR HUB** | Several devices sit behind that port (VMs on a hypervisor, or an unmanaged switch). Instant On only measures the port, so the numbers are the port's total and can't be split per device. **HYPERVISOR** means at least one device has a virtual-machine MAC address (VMware, QEMU/KVM, Hyper-V, Xen, VirtualBox, Parallels, Proxmox). |
 | Some **client trackers are already enabled** | Home Assistant enables a tracker automatically when its MAC matches a device it already knows from another integration (Sonos, for example). Everything else starts disabled. |
 | A value looks wrong | Download diagnostics (integration card → three-dot menu → **Download diagnostics**) and open an issue with the file attached. |
 

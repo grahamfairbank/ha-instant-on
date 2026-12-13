@@ -126,7 +126,7 @@ The inventory includes everything the card needs: radios, switch ports, PoE and 
 | Wired or wireless comes from `clientType` | Falls back to `wirelessNetworkId` being set |
 | Clients and devices are keyed by MAC | `id` equals the MAC for both clients and inventory devices |
 | `ipAddress` may be `""` | Most wired clients report no IP |
-| **Count throughput once per switch port** | A wired client reports the throughput of the port it's behind. When several clients share a port (an unmanaged switch, a Sonos system), they all report the same number. `overview.talkers()` groups wired clients by `(deviceId, portNumber)` from `connectedToPorts`. Without this, site throughput read 262 Mb/s instead of about 100 Mb/s on the test site. |
+| **Count throughput once per switch port** | A wired client reports the throughput of the port it's behind. When several clients share a port (an unmanaged switch, a Sonos system), they all report the same number. `overview.talkers()` groups wired clients by `(deviceId, portNumber)` from `connectedToPorts`. Without this, site throughput read 262 Mb/s instead of about 100 Mb/s on the test site. A shared port's row carries `members` (name, vendor, `virtual`) and `shared` (`hypervisor` if any member has a VM MAC prefix from `const.VIRTUAL_OUIS`, else `switch`); the card titles it by switch and port instead of one device. Saved history keeps `members` too; days saved before 0.8.5 have names only, so they show as `switch`. |
 | Gateway name comes from the root switch | The router usually isn't an Instant On device; the root switch's `uplinkDeviceName` names it (for example a MikroTik router). |
 
 ## Internet health
