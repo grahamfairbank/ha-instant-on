@@ -16,7 +16,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN, client_mac, flow_rank, is_wireless
+from .const import DOMAIN, client_mac, flow_rank, is_wireless, port_member, shared_port
 
 KEEP_DAYS = 90
 SNAPSHOT_EVERY = 86400 - 600  # once a day; a little slack so the save time doesn't drift with the poll interval
@@ -54,9 +54,11 @@ def daily_flows(clients: dict[str, dict], label: Callable | None = None) -> dict
             row = out[key]
             if rank < row["_rank"]:  # name the port after its best-known client, not whichever the API listed first
                 row["names"].insert(0, name)
+                row["members"].insert(0, port_member(c, lab, name))
                 row.update(_rank=rank, kind=lab.get("kind"), vendor=lab.get("vendor"))
             else:
                 row["names"].append(name)
+                row["members"].append(port_member(c, lab, name))
             # Same port, same figures; keep the largest in case one client's report is older.
             row["down"], row["up"] = max(row["down"], down), max(row["up"], up)
             continue
@@ -65,6 +67,7 @@ def daily_flows(clients: dict[str, dict], label: Callable | None = None) -> dict
         out[key] = {
             "_rank": rank,
             "names": [name],
+            "members": [port_member(c, lab, name)],
             "kind": lab.get("kind"),
             "vendor": lab.get("vendor"),
             "type": "wireless" if wireless else "wired",
@@ -80,14 +83,19 @@ def daily_flows(clients: dict[str, dict], label: Callable | None = None) -> dict
 def top_rows(flows: dict[str, dict[str, Any]], limit: int = TOP) -> list[dict[str, Any]]:
     rows = [f for f in flows.values() if f["down"] + f["up"] > 0]
     rows.sort(key=lambda f: f["down"] + f["up"], reverse=True)
-    return [
-        {
+    out = []
+    for f in rows[:limit]:
+        # Data saved before 0.8.5 has names only, no vendors; list those names without a guess at what the port is.
+        members = f.get("members") or [{"name": n, "vendor": None, "virtual": False} for n in f["names"]]
+        wired = f.get("type") == "wired" and len(members) > 1
+        out.append({
             "name": f["names"][0],
             "others": len(f["names"]) - 1,
+            "shared": (shared_port(members) if f.get("members") else "switch") if wired else None,
+            "members": members if wired else None,
             **{k: f.get(k) for k in ("type", "via", "port", "band", "kind", "vendor", "down", "up")},
-        }
-        for f in rows[:limit]
-    ]
+        })
+    return out
 
 
 class TalkerHistory:
@@ -113,7 +121,7 @@ class TalkerHistory:
         site["days"] = [*site.get("days", []), {"at": int(now), "flows": {k: [f["down"], f["up"]] for k, f in flows.items()}}][-KEEP_DAYS:]
         site["last"] = int(now)
         meta = site.setdefault("meta", {})
-        meta.update({k: {x: f[x] for x in ("names", "kind", "vendor", "type", "via", "port", "band")} for k, f in flows.items()})
+        meta.update({k: {x: f[x] for x in ("names", "members", "kind", "vendor", "type", "via", "port", "band")} for k, f in flows.items()})
         kept = {k for day in site["days"] for k in day["flows"]}
         site["meta"] = {k: v for k, v in meta.items() if k in kept}
         self._store.async_delay_save(lambda: {"sites": self.sites}, SAVE_DELAY)

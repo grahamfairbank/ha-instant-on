@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .const import client_mac, client_name, flow_rank, is_online, is_wireless
+from .const import client_mac, client_name, flow_rank, is_online, is_wireless, port_member, shared_port
 
 TOP_CLIENTS = 8
 
@@ -90,13 +90,16 @@ def talkers(clients: dict[str, dict], label=None) -> list[dict[str, Any]]:
             row = out[key]
             if rank < row["_rank"]:  # name the port after its best-known client, not whichever the API listed first
                 row["names"].insert(0, _name(c, label))
+                row["members"].insert(0, port_member(c, lab, _name(c, label)))
                 row.update(_rank=rank, vendor=lab.get("vendor"), kind=lab.get("kind"))
             else:
                 row["names"].append(_name(c, label))
+                row["members"].append(port_member(c, lab, _name(c, label)))
             continue
         out[key] = {
             "_rank": rank,
             "names": [_name(c, label)],
+            "members": [port_member(c, lab, _name(c, label))],
             "vendor": lab.get("vendor"),
             "kind": lab.get("kind"),
             "type": "wireless" if wireless else "wired",
@@ -195,6 +198,8 @@ def build_site(site: dict, clients: dict[str, dict], inventory: list[dict], labe
             {
                 "name": t["names"][0],
                 "others": len(t["names"]) - 1,
+                "shared": shared_port(t["members"]) if t["type"] == "wired" else None,
+                "members": t["members"] if t["type"] == "wired" and len(t["members"]) > 1 else None,
                 "type": t["type"],
                 "via": t["via"],
                 "port": t["port"],

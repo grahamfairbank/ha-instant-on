@@ -1,4 +1,8 @@
 """Constants for the HPE Instant On integration."""
+from __future__ import annotations
+
+from typing import Any
+
 DOMAIN = "instant_on"
 
 PORTAL_SETTINGS_URL = "https://portal.instant-on.hpe.com/settings.json"
@@ -45,8 +49,21 @@ def is_online(item: dict) -> bool:
     return item.get("status") == "up"
 
 
-# Hypervisors' virtual NIC prefixes: VMware, Hyper-V, Xen, VirtualBox, Parallels, QEMU/KVM.
-VIRTUAL_OUIS = frozenset({"00:0c:29", "00:50:56", "00:05:69", "00:1c:14", "00:15:5d", "00:16:3e", "08:00:27", "00:1c:42", "52:54:00"})
+# Hypervisors' virtual NIC prefixes: VMware, Hyper-V, Xen, VirtualBox, Parallels, QEMU/KVM, Proxmox.
+VIRTUAL_OUIS = frozenset({"00:0c:29", "00:50:56", "00:05:69", "00:1c:14", "00:15:5d", "00:16:3e", "08:00:27", "00:1c:42", "52:54:00", "bc:24:11"})
+
+
+def port_member(client: dict, lab: dict | None, name: str) -> dict[str, Any]:
+    """One device seen on a switch port, for listing what shares it: name, vendor, and whether its MAC is a hypervisor's."""
+    mac = (client_mac(client) or "").lower()
+    return {"name": name, "vendor": (lab or {}).get("vendor"), "virtual": mac[:8] in VIRTUAL_OUIS}
+
+
+def shared_port(members: list[dict[str, Any]]) -> str | None:
+    """What a port with several devices on it probably is: a hypervisor (any VM MAC) or a switch or hub."""
+    if len(members) < 2:
+        return None
+    return "hypervisor" if any(m.get("virtual") for m in members) else "switch"
 
 
 def flow_rank(client: dict, lab: dict | None) -> tuple[int, int, int]:

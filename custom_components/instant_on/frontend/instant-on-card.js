@@ -9,7 +9,7 @@
  * The same file defines <instant-on-panel>, the built-in "Network" sidebar panel (panel_custom),
  * which shows the card full-screen.
  */
-const VERSION = "0.8.4";
+const VERSION = "0.8.5";
 const REFRESH_MS = 30000;
 const HISTORY_MS = 300000;
 const ALL_SECTIONS = ["header", "internet", "kpis", "map", "aps", "switches", "talkers", "clients"];
@@ -48,6 +48,7 @@ const speed = (s) => ({ mbps10: "10M", mbps100: "100M", mbps1000: "1G", mbps2500
 const utilColor = (u) => (u >= 70 ? "var(--red)" : u >= 40 ? "var(--amber)" : "var(--green)");
 
 const ICON = {
+  server: '<rect x="4" y="4" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="14" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 7h.01M7.5 17h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   switch: '<path d="M3 8h18v8H3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   accessPoint: '<circle cx="12" cy="16" r="1.6" fill="currentColor"/><path d="M8.5 12.5a5 5 0 0 1 7 0M5.5 9.5a9.2 9.2 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   gateway: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12h16M12 4c3 3.2 3 12.8 0 16M12 4c-3 3.2-3 12.8 0 16" fill="none" stroke="currentColor" stroke-width="1.3"/>',
@@ -149,6 +150,16 @@ svg.spark{width:100%;height:64px;display:block;overflow:visible}
 .talk:first-of-type{border-top:0}
 .talk .ic{color:var(--dim);display:flex} .talk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .talk .r{text-align:right}
+/* A switch port with several devices behind it (unmanaged switch, hypervisor): named by port, devices listed under it. */
+.talk.shared .ic{color:var(--amber)} .talk.shared .nm{white-space:normal;overflow-wrap:anywhere}
+.tpill{display:inline-block;font-size:9px;font-weight:600;letter-spacing:.06em;border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.tpill.hypervisor{color:var(--cyan);border:1px solid #3ee0ff77;background:#3ee0ff14}
+.tpill.switch{color:var(--violet);border:1px solid #9b7bff77;background:#9b7bff14}
+.tmem{margin:0 0 6px 32px;padding:4px 10px;background:#0a111e;border:1px solid var(--line);border-radius:10px;font-size:11px;color:var(--dim)}
+.tmem div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.tmem div span:first-child{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmem div span:last-child{flex:none}
+.tmore{font:inherit;font-size:11px;color:var(--cyan);background:none;border:1px solid #3ee0ff44;border-radius:999px;padding:2px 10px;margin:0 0 6px 32px;cursor:pointer}
 .empty{padding:28px;text-align:center;color:var(--dim)}
 .inet .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
 @container (max-width:1000px){.inet .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -373,20 +384,31 @@ class InstantOnCard extends HTMLElement {
   }
 
   _bindTalkers(root) {
+    root.querySelectorAll("[data-tx]").forEach((b) => b.addEventListener("click", () => {
+      this._texp = this._texp || new Set();
+      if (this._texp.has(b.dataset.tx)) this._texp.delete(b.dataset.tx); else this._texp.add(b.dataset.tx);
+      this._redrawTalkers(true);
+    }));
     root.querySelectorAll("[data-tm]").forEach((b) => b.addEventListener("click", () => {
       if (b.dataset.tm === this._tmode) return;
       this._tmode = b.dataset.tm;
       try { localStorage.setItem("instant-on-talkers", this._tmode); } catch (e) { /* private window */ }
-      // Redraw only Top talkers: redrawing the whole card replays the ring animations and lets the page move.
-      const old = this.shadowRoot.querySelector("[data-talkers]");
-      const tmp = document.createElement("div");
-      tmp.innerHTML = this._site ? this._talkers(this._site) : "";
-      const fresh = tmp.firstElementChild;
-      if (!old || !fresh) return this._render();
-      old.replaceWith(fresh);
-      this._holdTalkers(fresh, false);
-      this._bindTalkers(fresh);
+      this._redrawTalkers(false);
     }));
+  }
+
+  // Redraw only Top talkers: redrawing the whole card replays the ring animations and lets the page move.
+  // Expanding or hiding a port's device list sizes the panel again (it's the user's own action, so it may move).
+  _redrawTalkers(resize) {
+    const old = this.shadowRoot.querySelector("[data-talkers]");
+    const tmp = document.createElement("div");
+    tmp.innerHTML = this._site ? this._talkers(this._site) : "";
+    const fresh = tmp.firstElementChild;
+    if (!old || !fresh) return this._render();
+    old.replaceWith(fresh);
+    if (resize) this._talkH = 0;
+    this._holdTalkers(fresh, resize);
+    this._bindTalkers(fresh);
   }
 
   // Size Top talkers to its tallest period (more rows, a longer note) so switching periods never grows or shrinks
@@ -745,10 +767,22 @@ class InstantOnCard extends HTMLElement {
     return `<div class="panel" data-talkers><h3><span>Top talkers</span>${toggle}</h3>
       <div class="tnote">${note}</div>
       ${t.length ? "" : `<div class="tnote">Nothing to show yet.</div>`}
-      ${t.map((c) => `<div class="talk"><span class="ic">${icon(c.kind || (c.type === "wireless" ? "client" : "switch"), 16)}</span>
-        <div class="nm">${esc(c.name)}${c.others ? ` <span class="dim">+${c.others} on port</span>` : ""}<div class="small dim">${esc(c.via || "")}${c.port ? ` · port ${c.port}` : ""}${c.band ? ` · ${band(c.band)}` : ""}</div></div>
-        <div><div class="bar" style="height:6px"><i style="width:${((c.down + c.up) / max) * 100}%;background:linear-gradient(90deg,var(--green),var(--cyan))"></i></div></div>
-        <div class="r mono small"><span style="color:var(--green)">↓ ${val(c.down)}</span><br><span style="color:var(--violet)">↑ ${val(c.up)}</span></div></div>`).join("")}</div>`;
+      ${t.map((c) => {
+        const bar = `<div><div class="bar" style="height:6px"><i style="width:${((c.down + c.up) / max) * 100}%;background:linear-gradient(90deg,var(--green),var(--cyan))"></i></div></div>
+        <div class="r mono small"><span style="color:var(--green)">↓ ${val(c.down)}</span><br><span style="color:var(--violet)">↑ ${val(c.up)}</span></div></div>`;
+        if (c.members && c.members.length > 1) {
+          // Instant On measures the port, not each device on it, so the row is the port's total, named after the port.
+          const key = `${c.via}#${c.port}`, n = c.members.length, open = n <= 5 || (this._texp && this._texp.has(key));
+          const what = c.shared === "hypervisor" ? "hypervisor" : "switch";
+          const list = `<div class="tmem">${c.members.map((m) => `<div><span>${esc(m.name)}</span><span>${esc(m.virtual ? `${m.vendor || "virtual"} · VM` : m.vendor || "")}</span></div>`).join("")}</div>`;
+          return `<div class="talk shared"><span class="ic">${icon(what === "hypervisor" ? "server" : "switch", 16)}</span>
+            <div class="nm">${esc(c.via || "")} · port ${c.port ?? "?"}<div class="small dim"><span class="tpill ${what}">${what === "hypervisor" ? "HYPERVISOR" : "SWITCH OR HUB"}</span>${n} devices · port total</div></div>
+            ${bar}${n > 5 ? `<button class="tmore" data-tx="${esc(key)}">${open ? "Hide devices ▴" : `Show ${n} devices ▾`}</button>` : ""}${open ? list : ""}`;
+        }
+        return `<div class="talk"><span class="ic">${icon(c.kind || (c.type === "wireless" ? "client" : "switch"), 16)}</span>
+        <div class="nm">${esc(c.name)}<div class="small dim">${esc(c.via || "")}${c.port ? ` · port ${c.port}` : ""}${c.band ? ` · ${band(c.band)}` : ""}</div></div>
+        ${bar}`;
+      }).join("")}</div>`;
   }
 }
 
